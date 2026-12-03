@@ -221,7 +221,7 @@ const buildAuthFromProfile = (profile: UserProfile): AuthenticatedUser => {
     building: profile.building
   };
 };
-
+const PROTECTED_INTEGRATION_LOCAL_KEY = 'magazzino_protected_integrations';
 const isProtectedWarehouseIntegration = (item: InventoryItem | null | undefined): boolean => {
   if (!item || typeof item.id !== 'string') return false;
   if (item.isWarehouseIntegration === true) return true;
