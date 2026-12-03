@@ -82,7 +82,7 @@ export const DeploymentGuideModal: React.FC<DeploymentGuideModalProps> = ({
                 {sharedUrl}
               </p>
               <p className="text-[11px] text-emerald-900 leading-relaxed">
-                <strong>Perché i colleghi (es. Vagheggini o Graziosi) vedono Errore 403 o 404 (&ldquo;persona non autorizzata&rdquo;) anche entrando con l&apos;account <code>@isisleopoldo2dilorena.edu.it</code>?</strong> Perché gli indirizzi <code>ais-dev-...</code> sono privati del creatore e gli indirizzi <code>ais-pre-...</code> passano comunque da Google AI Studio: se l&apos;email del collega non è aggiunta nel tasto <strong>Share</strong> di AI Studio (oppure se si apre <code>ais-dev-...</code>), Google blocca l&apos;accesso con <strong>403 / 404</strong> prima ancora che il programma si apra.<br />
+                <strong>Perché i colleghi (es. Acquisti o Magazziniere) vedono Errore 403 o 404 (&ldquo;persona non autorizzata&rdquo;) anche entrando con l&apos;account <code>@isisleopoldo2dilorena.edu.it</code>?</strong> Perché gli indirizzi <code>ais-dev-...</code> sono privati del creatore e gli indirizzi <code>ais-pre-...</code> passano comunque da Google AI Studio: se l&apos;email del collega non è aggiunta nel tasto <strong>Share</strong> di AI Studio (oppure se si apre <code>ais-dev-...</code>), Google blocca l&apos;accesso con <strong>403 / 404</strong> prima ancora che il programma si apra.<br />
                 <strong>Soluzione definitiva:</strong> aggiungi l&apos;email in <strong>Share</strong> di AI Studio oppure clicca <strong>Deploy to Cloud Run</strong> in alto a destra (con accesso pubblico attivo) e invia il <strong>link Cloud Run</strong> definitivo (senza <code>ais-dev-</code> né <code>ais-pre-</code>).
               </p>
             </div>
@@ -113,13 +113,13 @@ export const DeploymentGuideModal: React.FC<DeploymentGuideModalProps> = ({
             <button
               type="button"
               onClick={() => {
-                navigator.clipboard.writeText(`${sharedUrl}?role=referente&auth=graziosi`);
+                navigator.clipboard.writeText(`${sharedUrl}?role=referente&auth=magazziniere`);
                 setCopiedLink(true);
                 setTimeout(() => setCopiedLink(false), 2500);
               }}
               className="px-2 py-1 rounded-md bg-emerald-600 text-white hover:bg-emerald-700 text-[11px] font-bold shadow-2xs cursor-pointer"
             >
-              📦 Graziosi
+              📦 Magazziniere
             </button>
             <button
               type="button"
@@ -130,7 +130,7 @@ export const DeploymentGuideModal: React.FC<DeploymentGuideModalProps> = ({
               }}
               className="px-2 py-1 rounded-md bg-teal-600 text-white hover:bg-teal-700 text-[11px] font-bold shadow-2xs cursor-pointer"
             >
-              📦 Vagheggini
+              📦 Magazziniere
             </button>
             <button
               type="button"
@@ -141,7 +141,7 @@ export const DeploymentGuideModal: React.FC<DeploymentGuideModalProps> = ({
               }}
               className="px-2 py-1 rounded-md bg-emerald-700 text-white hover:bg-emerald-800 text-[11px] font-bold shadow-2xs cursor-pointer"
             >
-              📦 Lombardi
+              📦 Magazziniere
             </button>
             <button
               type="button"
@@ -152,7 +152,7 @@ export const DeploymentGuideModal: React.FC<DeploymentGuideModalProps> = ({
               }}
               className="px-2 py-1 rounded-md bg-teal-700 text-white hover:bg-teal-800 text-[11px] font-bold shadow-2xs cursor-pointer"
             >
-              📦 Riccio
+              📦 Magazziniere
             </button>
             <button
               type="button"
@@ -163,7 +163,7 @@ export const DeploymentGuideModal: React.FC<DeploymentGuideModalProps> = ({
               }}
               className="px-2 py-1 rounded-md bg-emerald-700 text-white hover:bg-emerald-800 text-[11px] font-bold shadow-2xs cursor-pointer"
             >
-              📦 Moroni
+              📦 Magazziniere
             </button>
             <button
               type="button"
@@ -207,7 +207,7 @@ export const DeploymentGuideModal: React.FC<DeploymentGuideModalProps> = ({
               }}
               className="px-2 py-1 rounded-md bg-rose-700 text-white hover:bg-rose-800 text-[11px] font-bold shadow-2xs cursor-pointer"
             >
-              👑 Editor Balbo
+              👑 Editor 
             </button>
           </div>
         </div>
