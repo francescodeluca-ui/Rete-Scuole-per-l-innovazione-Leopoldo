@@ -321,7 +321,7 @@ function onRichiestaStatoChange(e) {
     case "INVIATA_DA_MAGAZZINO":
       // Notifica all'Assistente Amministrativo (Di Donato / Ierace)
       GmailApp.sendEmail(
-        "valerio.ierace@isisleopoldo2dilorena.edu.it",
+        "acquisti@istitutoscolastico.edu.it",
         "Nuova Richiesta da Magazzino: " + codiceRichiesta,
         "La richiesta per " + articolo + " è stata inviata dal Magazzino. Accedi per valorizzare Costo + IVA."
       );
@@ -330,7 +330,7 @@ function onRichiestaStatoChange(e) {
     case "VERIFICATA_ASS_AMM":
       // Notifica al DSGA (Francesco De Luca)
       GmailApp.sendEmail(
-        "francesco.deluca@isisleopoldo2dilorena.edu.it",
+        "dsga@istitutoscolastico.edu.it",
         "Richiesta da Autorizzare: " + codiceRichiesta,
         "La richiesta per " + articolo + " è stata valorizzata. Apponi il visto e imputa il capitolo di spesa."
       );
@@ -339,7 +339,7 @@ function onRichiestaStatoChange(e) {
     case "APPROVATA_DSGA":
       // Notifica all'Assistente Amministrativo per emissione buono d'ordine CIG
       GmailApp.sendEmail(
-        "valerio.ierace@isisleopoldo2dilorena.edu.it",
+        "acquistio@istitutoscolastico.edu.it",
         "Spesa Approvata dal DSGA: " + codiceRichiesta,
         "La spesa per " + articolo + " è stata approvata dal DSGA. Procedi con l'ordine CIG e invio al fornitore."
       );
@@ -348,7 +348,7 @@ function onRichiestaStatoChange(e) {
     case "CONSEGNATA_IN_MAGAZZINO":
       // Notifica al Magazziniere per controllo bolla DDT
       GmailApp.sendEmail(
-        emailRichiedente || "daniele.graziosi@isisleopoldo2dilorena.edu.it",
+        emailRichiedente || "magazzino@istitutoscolastico.edu.it",
         "Merce in Consegna al Magazzino: " + codiceRichiesta,
         "L'ordine per " + articolo + " è arrivato. Effettua la spunta sulla bolla DDT e carica la giacenza."
       );
