@@ -1589,11 +1589,11 @@ export default function App() {
     const newEmail: EmailLogEntry = {
       id: `email-${Date.now()}`,
       timestamp: timestampStr,
-      from: 'sistema-magazzino@isisleopoldo2dilorena.edu.it',
+      from: 'sistema-magazzino@istitutoscolastico.edu.it',
       to: [
-        'daniele.graziosi@isisleopoldo2dilorena.edu.it',
-        'valerio.ierace@isisleopoldo2dilorena.edu.it',
-        'francesco.deluca@isisleopoldo2dilorena.edu.it'
+        'magazzino@istitutoscolastico.edu.it',
+        'ufficio.acquisti@istitutoscolastico.edu.it',
+        'dsga@istitutoscolastico.edu.it'
       ],
       subject: `⚠️ [ALLARME SOTTOSCORTA] ${item.name} sotto soglia minima (${item.code})`,
       previewText: `Giacenza scesa a ${currentStock} ${item.unit} (Soglia minima configurata: ${item.minThreshold} ${item.unit}). Notifica automatica inviata ai responsabili.`,
