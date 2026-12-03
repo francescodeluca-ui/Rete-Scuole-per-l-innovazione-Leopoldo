@@ -15,28 +15,30 @@ import {
   Package,
   ShoppingCart,
   CheckCircle2,
-  Users,
-  Search
+  Settings,
+  UserPlus
 } from 'lucide-react';
+
+export interface SchoolInstitutionConfig {
+  schoolName: string;
+  mechanographicCode: string;
+  fiscalCode: string;
+  ipaCode: string;
+  address: string;
+  peo: string;
+  pec: string;
+  dsName: string;
+  dsgaName: string;
+}
+
+export const SCHOOL_CONFIG_STORAGE_KEY = 'magazzino_facile_school_config_v1';
+export const SCHOOL_OPERATORS_STORAGE_KEY = 'magazzino_facile_operators_v1';
 
 interface SchoolAuthGateProps {
   onLoginSuccess: (user: AuthenticatedUser) => void;
-  onOpenDeployGuide?: () => void;
-  onOpenShareBalboLinkModal?: () => void;
   registeredProfiles?: UserProfile[];
   targetRole?: UserRole;
 }
-
-const DEFAULT_DEMO_DOMAIN = 'istitutoscolastico.edu.it';
-
-const isSchoolInstitutionalEmail = (email: string): boolean => {
-  const normalized = email.trim().toLowerCase();
-  const parts = normalized.split('@');
-  if (parts.length !== 2) return false;
-  const [localPart, domain] = parts;
-  if (!localPart || !domain) return false;
-  return domain.endsWith('.edu.it') || domain.endsWith('.istruzione.it');
-};
 
 export const MitLicenseBadge: React.FC<{ className?: string }> = ({ className = '' }) => (
   <span
@@ -53,19 +55,57 @@ export const SchoolAuthGate: React.FC<SchoolAuthGateProps> = ({
   registeredProfiles = [],
   targetRole
 }) => {
+  // Carica eventuale configurazione scuola già salvata dall'Amministratore
+  const [schoolConfig, setSchoolConfig] = useState<SchoolInstitutionConfig | null>(() => {
+    if (typeof window === 'undefined') return null;
+    try {
+      const saved = localStorage.getItem(SCHOOL_CONFIG_STORAGE_KEY);
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  // Carica eventuali operatori creati dall'Amministratore
+  const [customOperators, setCustomOperators] = useState<UserProfile[]>(() => {
+    if (typeof window === 'undefined') return [];
+    try {
+      const saved = localStorage.getItem(SCHOOL_OPERATORS_STORAGE_KEY);
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  // Se non esiste ancora alcuna configurazione, attiva automaticamente la modalità Setup Amministratore
+  const [isAdminSetupMode, setIsAdminSetupMode] = useState<boolean>(() => !schoolConfig);
+
+  // Campi form Setup Amministratore
+  const [adminName, setAdminName] = useState('');
+  const [adminEmail, setAdminEmail] = useState('');
+  const [adminPassword, setAdminPassword] = useState('');
+  const [schoolName, setSchoolName] = useState('');
+  const [mechanographicCode, setMechanographicCode] = useState('');
+  const [fiscalCode, setFiscalCode] = useState('');
+  const [ipaCode, setIpaCode] = useState('');
+  const [schoolAddress, setSchoolAddress] = useState('');
+  const [schoolPeo, setSchoolPeo] = useState('');
+  const [schoolPec, setSchoolPec] = useState('');
+
+  // Campi form Login Operatore / Amministratore
   const [emailInput, setEmailInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [infoNotice, setInfoNotice] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [profileSearchQuery, setProfileSearchQuery] = useState('');
-  const [roleFilter, setRoleFilter] = useState<'all' | 'referente' | 'ufficio_acquisti' | 'dirigenza'>('all');
-  const [selectedProfileNotice, setSelectedProfileNotice] = useState('');
   const passwordInputRef = useRef<HTMLInputElement | null>(null);
 
-  const authorizedProfiles = useMemo(() => {
-    return registeredProfiles.filter((p) => p.id !== 'user_acquisti_gen');
-  }, [registeredProfiles]);
+  // Unisce gli operatori creati dall'amministratore con eventuali profili di sistema non nominali
+  const allAuthorizedOperators = useMemo(() => {
+    if (customOperators.length > 0) return customOperators;
+    return registeredProfiles;
+  }, [customOperators, registeredProfiles]);
 
   const effectiveRole = useMemo<UserRole | undefined>(() => {
     if (typeof window !== 'undefined') {
@@ -85,9 +125,7 @@ export const SchoolAuthGate: React.FC<SchoolAuthGateProps> = ({
       return {
         badge: 'Ufficio Acquisti & MePA',
         title: 'Accesso Ufficio Acquisti',
-        description:
-          'Accedi con il tuo account istituzionale scolastico (.edu.it / .istruzione.it) oppure seleziona un profilo demo.',
-        placeholder: 'es. ufficio.acquisti@istitutoscolastico.edu.it',
+        description: 'Accedi con le credenziali abilitate dall’Amministratore dell’Istituto.',
         color: 'from-blue-600 to-indigo-700',
         badgeColor: 'bg-blue-50 border-blue-200 text-blue-800',
         icon: ShoppingCart
@@ -97,9 +135,7 @@ export const SchoolAuthGate: React.FC<SchoolAuthGateProps> = ({
       return {
         badge: 'DSGA • Visto & Bilancio',
         title: 'Accesso Direzione DSGA',
-        description:
-          'Accedi con il tuo account istituzionale scolastico (.edu.it / .istruzione.it) oppure seleziona il profilo demo DSGA.',
-        placeholder: 'es. dsga@istitutoscolastico.edu.it',
+        description: 'Accedi con le credenziali DSGA abilitate dall’Amministratore dell’Istituto.',
         color: 'from-indigo-600 to-violet-700',
         badgeColor: 'bg-indigo-50 border-indigo-200 text-indigo-800',
         icon: ShieldCheck
@@ -109,78 +145,32 @@ export const SchoolAuthGate: React.FC<SchoolAuthGateProps> = ({
       return {
         badge: 'Dirigenza Scolastica (RUP)',
         title: 'Accesso Dirigenza Scolastica',
-        description:
-          'Accedi con il tuo account istituzionale scolastico (.edu.it / .istruzione.it) oppure seleziona il profilo demo Dirigente.',
-        placeholder: 'es. dirigente@istitutoscolastico.edu.it',
+        description: 'Accedi con le credenziali del Dirigente Scolastico / RUP abilitate dall’Amministratore.',
         color: 'from-violet-600 to-indigo-700',
         badgeColor: 'bg-violet-50 border-violet-200 text-violet-800',
         icon: Building2
       };
     }
     return {
-      badge: 'Rete Scuole • Accesso Istituzionale',
-      title: 'Autenticazione Personale Scolastico',
-      description:
-        'L\'accesso è aperto a tutte le scuole con indirizzo istituzionale (.edu.it / .istruzione.it) oppure tramite i profili demo sottostanti.',
-      placeholder: 'es. magazzino@istitutoscolastico.edu.it',
+      badge: 'Accesso Operatori Abilitati',
+      title: 'Autenticazione Personale Autorizzato',
+      description: 'Inserisci l’email istituzionale e la password assegnate dall’Amministratore dell’Istituto.',
       color: 'from-emerald-600 to-teal-700',
       badgeColor: 'bg-emerald-50 border-emerald-200 text-emerald-800',
       icon: Package
     };
   }, [effectiveRole]);
 
-  const findAuthorizedProfileByEmail = (rawEmail: string): UserProfile | undefined => {
-    const emailLower = rawEmail.trim().toLowerCase();
-    if (!emailLower || !emailLower.includes('@')) return undefined;
-    return authorizedProfiles.find((p) => p.email.trim().toLowerCase() === emailLower);
-  };
-
-  const detectedInputProfile = useMemo(() => {
-    if (!emailInput.trim().includes('@')) return undefined;
-    return findAuthorizedProfileByEmail(emailInput);
-  }, [emailInput, authorizedProfiles]);
-
-  const buildGuestSchoolProfile = (email: string, displayName?: string): UserProfile => {
-    const role: UserRole = effectiveRole || 'referente';
-    const roleTitles: Record<UserRole, string> = {
-      referente: 'Magazziniere / Referente Plesso',
-      ufficio_acquisti: 'Assistente Amministrativo - Ufficio Acquisti',
-      dsga: 'Direttore SGA',
-      ds: 'Dirigente Scolastico (RUP)',
-      editor: 'Amministratore Sistema'
-    };
-    const localPart = email.split('@')[0] || 'utente';
-    const formattedName =
-      displayName?.trim() ||
-      localPart
-        .split(/[._-]+/)
-        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-        .join(' ');
-
-    return {
-      id: `external_${Date.now()}`,
-      name: formattedName || 'Utente Istituto Esterno',
-      email,
-      role,
-      roleTitle: roleTitles[role],
-      avatarBg: 'bg-indigo-600',
-      isEditor: false,
-      hasFullControl: role === 'dsga' || role === 'ds',
-      building: 'Sede Esterna (Demo)'
-    };
-  };
-
-  const completeAuthorizedLogin = (profile: UserProfile, verifiedEmail?: string) => {
-    const effectiveEmail = verifiedEmail || profile.email;
-    const domain = effectiveEmail.split('@')[1] || DEFAULT_DEMO_DOMAIN;
+  const completeLogin = (profile: UserProfile) => {
+    const domain = profile.email.split('@')[1] || 'istitutoscolastico.edu.it';
     onLoginSuccess({
-      email: effectiveEmail,
+      email: profile.email,
       name: profile.name,
       role: profile.role,
       roleTitle: profile.roleTitle,
-      avatarBg: profile.avatarBg,
+      avatarBg: profile.avatarBg || 'bg-indigo-600',
       domain,
-      isSchoolDomain: isSchoolInstitutionalEmail(effectiveEmail),
+      isSchoolDomain: true,
       loginTime: new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }),
       isEditor: profile.isEditor,
       hasFullControl: profile.hasFullControl,
@@ -188,166 +178,140 @@ export const SchoolAuthGate: React.FC<SchoolAuthGateProps> = ({
     });
   };
 
-  const handleSelectProfileForInput = (profile: UserProfile) => {
-    setEmailInput(profile.email);
-    setPasswordInput(profile.password || 'DemoScuola2026!');
-    setErrorMessage('');
-    setSelectedProfileNotice(
-      `Selezionato profilo demo: ${profile.roleTitle} (${profile.email}). Premi "Accedi" per entrare.`
-    );
-    setTimeout(() => {
-      passwordInputRef.current?.focus();
-    }, 50);
-  };
-
-  const handleGoogleWorkspaceLogin = async () => {
-    setErrorMessage('');
-    setSelectedProfileNotice('');
-    setIsLoading(true);
-    try {
-      auth.languageCode = 'it';
-      const provider = new GoogleAuthProvider();
-      const customParams: Record<string, string> = {
-        prompt: 'select_account'
-      };
-      if (emailInput.trim().includes('@')) {
-        customParams.login_hint = emailInput.trim().toLowerCase();
-      }
-      provider.setCustomParameters(customParams);
-
-      const cred = await signInWithPopup(auth, provider);
-      const email = cred.user.email?.toLowerCase().trim() || '';
-
-      if (!isSchoolInstitutionalEmail(email)) {
-        setErrorMessage(
-          `Accesso negato: utilizza un account istituzionale scolastico (.edu.it o .istruzione.it). Hai selezionato: ${email}`
-        );
-        return;
-      }
-
-      const matchedProfile =
-        findAuthorizedProfileByEmail(email) ||
-        buildGuestSchoolProfile(email, cred.user.displayName || undefined);
-
-      completeAuthorizedLogin(matchedProfile, email);
-    } catch (err: any) {
-      console.warn('Google Workspace popup login notice:', err);
-      const errCode = String(err?.code || '');
-      if (errCode === 'auth/popup-closed-by-user') {
-        setSelectedProfileNotice(
-          'Finestra Google chiusa prima del completamento. Puoi accedere inserendo una email .edu.it qui sotto.'
-        );
-      } else {
-        setSelectedProfileNotice(
-          'Accesso rapido Google non disponibile in questa anteprima. Inserisci una qualsiasi email istituzionale (.edu.it) e una password di prova qui sotto.'
-        );
-      }
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleCredentialLogin = (e: React.FormEvent) => {
+  // Salva configurazione iniziale scuola e crea il primo profilo Amministratore
+  const handleAdminSetupSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage('');
-    setSelectedProfileNotice('');
+
+    const cleanEmail = adminEmail.trim().toLowerCase();
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+      setErrorMessage('Inserisci un indirizzo email valido per l’Amministratore.');
+      return;
+    }
+    if (adminPassword.trim().length < 6) {
+      setErrorMessage('Scegli una password amministratore di almeno 6 caratteri.');
+      return;
+    }
+    if (!schoolName.trim()) {
+      setErrorMessage('Inserisci la denominazione dell’Istituzione Scolastica.');
+      return;
+    }
+
+    const newSchoolConfig: SchoolInstitutionConfig = {
+      schoolName: schoolName.trim(),
+      mechanographicCode: mechanographicCode.trim().toUpperCase(),
+      fiscalCode: fiscalCode.trim(),
+      ipaCode: ipaCode.trim().toUpperCase(),
+      address: schoolAddress.trim(),
+      peo: schoolPeo.trim().toLowerCase(),
+      pec: schoolPec.trim().toLowerCase(),
+      dsName: '',
+      dsgaName: ''
+    };
+
+    const adminProfile: UserProfile = {
+      id: `admin_${Date.now()}`,
+      name: adminName.trim() || 'Amministratore Sistema',
+      email: cleanEmail,
+      password: adminPassword,
+      role: 'editor',
+      roleTitle: 'Amministratore Istituto & Gestione Accessi',
+      avatarBg: 'bg-indigo-700',
+      isEditor: true,
+      hasFullControl: true,
+      building: 'Sede Centrale'
+    };
+
+    const updatedOperators = [adminProfile];
+
+    try {
+      localStorage.setItem(SCHOOL_CONFIG_STORAGE_KEY, JSON.stringify(newSchoolConfig));
+      localStorage.setItem(SCHOOL_OPERATORS_STORAGE_KEY, JSON.stringify(updatedOperators));
+    } catch (err) {
+      console.error('Errore salvataggio configurazione scuola:', err);
+    }
+
+    setSchoolConfig(newSchoolConfig);
+    setCustomOperators(updatedOperators);
+    completeLogin(adminProfile);
+  };
+
+  // Login standard con verifica sugli operatori abilitati dall'Amministratore
+  const handleOperatorLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMessage('');
+    setInfoNotice('');
 
     const rawEmail = emailInput.trim().toLowerCase();
     const rawPassword = passwordInput;
 
     if (!rawEmail || !rawEmail.includes('@')) {
-      setErrorMessage('Inserisci un indirizzo email scolastico valido (es. nome.cognome@scuola.edu.it).');
+      setErrorMessage('Inserisci il tuo indirizzo email istituzionale.');
       return;
     }
 
-    if (!isSchoolInstitutionalEmail(rawEmail)) {
+    const matchedOperator = allAuthorizedOperators.find(
+      (op) => op.email.trim().toLowerCase() === rawEmail
+    );
+
+    if (!matchedOperator) {
       setErrorMessage(
-        'Dominio non riconosciuto: utilizza un indirizzo istituzionale scolastico (.edu.it oppure .istruzione.it).'
+        `L'indirizzo "${rawEmail}" non risulta abilitato. Chiedi all'Amministratore dell'Istituto di creare il tuo profilo e assegnarti un ruolo.`
       );
       return;
     }
 
-    if (!rawPassword.trim()) {
-      setErrorMessage('Inserisci una password (in modalità demo va bene qualsiasi password di test).');
+    if (matchedOperator.password && rawPassword !== matchedOperator.password) {
+      setErrorMessage('Password non corretta. Verifica le credenziali assegnate dall’Amministratore.');
       return;
     }
-
-    const matchedProfile = findAuthorizedProfileByEmail(rawEmail);
-
-    if (matchedProfile && matchedProfile.password && rawPassword !== matchedProfile.password) {
-      setErrorMessage('Password non corretta per questo profilo preconfigurato.');
-      return;
-    }
-
-    const profileToUse = matchedProfile || buildGuestSchoolProfile(rawEmail);
 
     setIsLoading(true);
     setTimeout(() => {
-      completeAuthorizedLogin(profileToUse, rawEmail);
+      completeLogin(matchedOperator);
       setIsLoading(false);
     }, 80);
   };
 
-  const getRoleShortBadge = (role: UserRole) => {
-    switch (role) {
-      case 'referente':
-        return { label: 'Magazzino', cls: 'bg-emerald-100 text-emerald-800 border border-emerald-200' };
-      case 'ufficio_acquisti':
-        return { label: 'Acquisti', cls: 'bg-blue-100 text-blue-800 border border-blue-200' };
-      case 'dsga':
-        return { label: 'DSGA', cls: 'bg-indigo-100 text-indigo-800 border border-indigo-200' };
-      case 'ds':
-        return { label: 'Dirigente / RUP', cls: 'bg-violet-100 text-violet-800 border border-violet-200' };
-      case 'editor':
-        return { label: 'Editor', cls: 'bg-rose-100 text-rose-800 border border-rose-200' };
-      default:
-        return { label: role, cls: 'bg-slate-100 text-slate-700 border border-slate-200' };
+  // Login con Google Workspace (solo se l'email è stata abilitata dall'Amministratore)
+  const handleGoogleWorkspaceLogin = async () => {
+    setErrorMessage('');
+    setInfoNotice('');
+    setIsLoading(true);
+    try {
+      auth.languageCode = 'it';
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+
+      const cred = await signInWithPopup(auth, provider);
+      const email = cred.user.email?.toLowerCase().trim() || '';
+
+      const matchedOperator = allAuthorizedOperators.find(
+        (op) => op.email.trim().toLowerCase() === email
+      );
+
+      if (!matchedOperator) {
+        setErrorMessage(
+          `L'account Google "${email}" non è ancora stato abilitato dall'Amministratore dell'Istituto.`
+        );
+        return;
+      }
+
+      completeLogin(matchedOperator);
+    } catch {
+      setInfoNotice(
+        'Accesso rapido Google non disponibile in questa finestra. Usa email e password assegnate dall’Amministratore.'
+      );
+    } finally {
+      setIsLoading(false);
     }
   };
-
-  const displayedProfiles = useMemo(() => {
-    if (!authorizedProfiles || authorizedProfiles.length === 0) return [];
-    const q = profileSearchQuery.trim().toLowerCase();
-
-    const filtered = authorizedProfiles.filter((p) => {
-      if (roleFilter === 'referente' && p.role !== 'referente') return false;
-      if (roleFilter === 'ufficio_acquisti' && p.role !== 'ufficio_acquisti') return false;
-      if (roleFilter === 'dirigenza' && p.role !== 'dsga' && p.role !== 'ds' && p.role !== 'editor') return false;
-
-      if (!q) return true;
-      return (
-        p.name.toLowerCase().includes(q) ||
-        p.email.toLowerCase().includes(q) ||
-        (p.roleTitle || '').toLowerCase().includes(q) ||
-        (p.building || '').toLowerCase().includes(q)
-      );
-    });
-
-    const roleOrder: Record<UserRole, number> = {
-      referente: 1,
-      ufficio_acquisti: 2,
-      dsga: 3,
-      ds: 4,
-      editor: 5
-    };
-
-    return filtered.slice().sort((a, b) => {
-      if (effectiveRole) {
-        const aMatch = a.role === effectiveRole ? 0 : 1;
-        const bMatch = b.role === effectiveRole ? 0 : 1;
-        if (aMatch !== bMatch) return aMatch - bMatch;
-      }
-      const orderDiff = (roleOrder[a.role] || 99) - (roleOrder[b.role] || 99);
-      if (orderDiff !== 0) return orderDiff;
-      return a.name.localeCompare(b.name, 'it');
-    });
-  }, [authorizedProfiles, effectiveRole, profileSearchQuery, roleFilter]);
 
   const RoleIcon = roleInfo.icon;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-100 via-blue-50/60 to-indigo-50/70 flex flex-col justify-between py-6 px-4 sm:px-6 lg:px-8 font-sans text-slate-800">
-      {/* Top School Header */}
+      {/* Header Dinamico (mostra il nome della scuola se già configurata dall'Amministratore) */}
       <header className="max-w-2xl w-full mx-auto text-center pt-1 pb-3">
         <div
           className={`inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr ${roleInfo.color} text-white shadow-md border border-white/60 mb-2.5`}
@@ -355,285 +319,315 @@ export const SchoolAuthGate: React.FC<SchoolAuthGateProps> = ({
           <RoleIcon className="w-7 h-7 text-white" />
         </div>
         <div className="text-xs font-bold text-indigo-800 tracking-wider uppercase mb-0.5">
-          Rete Scuole per l&apos;Innovazione • Open Source
+          {schoolConfig?.schoolName || 'Rete Scuole per l’Innovazione • Configurazione Multi-Istituto'}
         </div>
+        {schoolConfig?.mechanographicCode && (
+          <div className="text-[11px] text-slate-500 font-mono">
+            Cod. Mecc. {schoolConfig.mechanographicCode}
+            {schoolConfig.ipaCode ? ` • Cod. Univoco ${schoolConfig.ipaCode}` : ''}
+          </div>
+        )}
         <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-1">
           IL MAGAZZINO FACILE
         </h1>
         <p className="text-xs text-slate-600 font-medium mt-0.5">
-          Piattaforma Digitale Magazzino &amp; Ufficio Acquisti Scolastico
+          Gestione Digitale Magazzino, Preventivi &amp; Acquisti Scolastici
         </p>
       </header>
 
-      {/* Main Container */}
+      {/* Main Card */}
       <main className="max-w-2xl w-full mx-auto my-auto py-2">
         <div className="bg-white rounded-2xl shadow-xl border border-slate-200 p-5 sm:p-7 space-y-5">
-          {/* Header & Security Badge */}
-          <div className="border-b border-slate-200 pb-4">
-            <div className="flex items-center justify-between flex-wrap gap-2">
+          {/* Switch modalità: Login Operatori vs Configurazione Amministratore */}
+          <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-4 flex-wrap">
+            <div>
               <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center space-x-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                <span>{roleInfo.title}</span>
+                {isAdminSetupMode ? (
+                  <>
+                    <Settings className="w-4 h-4 text-indigo-600" />
+                    <span>Configurazione Iniziale Istituzione Scolastica</span>
+                  </>
+                ) : (
+                  <>
+                    <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                    <span>{roleInfo.title}</span>
+                  </>
+                )}
               </h2>
-              <span
-                className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border flex items-center space-x-1 ${roleInfo.badgeColor}`}
-              >
-                <Lock className="w-3 h-3" />
-                <span>{roleInfo.badge}</span>
-              </span>
+              <p className="text-xs text-slate-600 mt-1">
+                {isAdminSetupMode
+                  ? 'Inserisci i dati della scuola e crea il profilo Amministratore per gestire operatori e ruoli.'
+                  : roleInfo.description}
+              </p>
             </div>
-            <p className="text-xs text-slate-600 mt-2 leading-relaxed">{roleInfo.description}</p>
+
+            {schoolConfig && (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsAdminSetupMode(!isAdminSetupMode);
+                  setErrorMessage('');
+                  setInfoNotice('');
+                }}
+                className="px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 cursor-pointer"
+              >
+                {isAdminSetupMode ? 'Torna al Login' : 'Nuova Installazione / Setup Admin'}
+              </button>
+            )}
           </div>
 
-          {/* Error Banner */}
           {errorMessage && (
-            <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs flex items-start space-x-2.5 animate-in fade-in duration-150">
+            <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs flex items-start space-x-2.5">
               <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
               <div className="space-y-0.5">
-                <h4 className="font-bold text-rose-950 text-xs">Accesso negato</h4>
+                <h4 className="font-bold text-rose-950 text-xs">Attenzione</h4>
                 <p className="leading-snug text-rose-800 text-[11px]">{errorMessage}</p>
               </div>
             </div>
           )}
 
-          {/* Info / Selection Notice */}
-          {selectedProfileNotice && !errorMessage && (
-            <div className="p-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 text-xs flex items-center justify-between animate-in fade-in duration-150">
-              <div className="flex items-center space-x-2.5 min-w-0 pr-2">
-                <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" />
-                <span className="font-medium text-[11px] leading-snug">{selectedProfileNotice}</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedProfileNotice('')}
-                className="text-blue-600 hover:text-blue-900 text-base leading-none font-bold px-1.5 py-0.5 rounded cursor-pointer shrink-0"
-                title="Chiudi avviso"
-              >
-                ×
-              </button>
+          {infoNotice && !errorMessage && (
+            <div className="p-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 text-xs flex items-center space-x-2">
+              <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" />
+              <span className="font-medium text-[11px]">{infoNotice}</span>
             </div>
           )}
 
-          {/* Google Workspace OAuth */}
-          <div className="space-y-2">
-            <button
-              type="button"
-              id="btn-google-sso"
-              onClick={handleGoogleWorkspaceLogin}
-              disabled={isLoading}
-              className="w-full py-2.5 px-4 bg-slate-50 hover:bg-blue-50 text-slate-800 text-xs font-bold rounded-xl flex items-center justify-center space-x-2.5 transition-all cursor-pointer border border-slate-300 hover:border-blue-400 shadow-2xs"
-            >
-              <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
-                <path
-                  fill="#4285F4"
-                  d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                />
-                <path
-                  fill="#34A853"
-                  d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                />
-                <path
-                  fill="#FBBC05"
-                  d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
-                />
-                <path
-                  fill="#EA4335"
-                  d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
-                />
-              </svg>
-              <span>Accedi con Google Workspace Scolastico (.edu.it)</span>
-            </button>
-          </div>
-
-          <div className="relative flex items-center justify-center">
-            <div className="border-t border-slate-200 w-full" />
-            <span className="bg-white px-3 text-[10px] text-slate-400 uppercase tracking-wider font-semibold shrink-0">
-              oppure accedi con email scolastica / demo
-            </span>
-            <div className="border-t border-slate-200 w-full" />
-          </div>
-
-          {/* Login Form */}
-          <form onSubmit={handleCredentialLogin} className="space-y-3.5">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5 flex items-center justify-between">
-                <span className="flex items-center space-x-1.5">
-                  <Mail className="w-3.5 h-3.5 text-indigo-600" />
-                  <span>Email Istituzionale Scolastica *</span>
-                </span>
-                <span className="text-[10px] text-indigo-700 font-mono">*.edu.it / *.istruzione.it</span>
-              </label>
-              <input
-                id="input-login-email"
-                type="email"
-                value={emailInput}
-                onChange={(e) => {
-                  setEmailInput(e.target.value);
-                  if (errorMessage) setErrorMessage('');
-                }}
-                placeholder={roleInfo.placeholder}
-                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 focus:border-indigo-500 focus:bg-white rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all font-sans"
-                required
-              />
-            </div>
-
-            {detectedInputProfile && (
-              <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="text-[11px] font-bold text-emerald-900 truncate">
-                    Profilo demo rilevato: {detectedInputProfile.name}
-                  </p>
-                  <p className="text-[10px] text-emerald-700 truncate">
-                    {detectedInputProfile.roleTitle} • Premi Accedi per entrare
-                  </p>
+          {isAdminSetupMode ? (
+            /* FORM PRIMA CONFIGURAZIONE AMMINISTRATORE */
+            <form onSubmit={handleAdminSetupSubmit} className="space-y-4">
+              <div className="bg-indigo-50/70 border border-indigo-200 rounded-xl p-4 space-y-3">
+                <div className="text-xs font-bold text-indigo-950 flex items-center space-x-1.5">
+                  <Building2 className="w-4 h-4 text-indigo-600" />
+                  <span>1. Dati Anagrafici &amp; Fiscali dell&apos;Istituto</span>
                 </div>
-                <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-              </div>
-            )}
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5 flex items-center justify-between">
-                <span className="flex items-center space-x-1.5">
-                  <Key className="w-3.5 h-3.5 text-indigo-600" />
-                  <span>Password *</span>
-                </span>
-                <span className="text-[10px] text-slate-500 font-normal">Qualsiasi password per accesso demo esterni</span>
-              </label>
-              <div className="relative">
-                <input
-                  ref={passwordInputRef}
-                  id="input-login-password"
-                  type={showPassword ? 'text' : 'password'}
-                  value={passwordInput}
-                  onChange={(e) => {
-                    setPasswordInput(e.target.value);
-                    if (errorMessage) setErrorMessage('');
-                  }}
-                  placeholder="Inserisci una password (es. Demo2026)"
-                  className="w-full pl-3.5 pr-10 py-2.5 bg-slate-50 border border-slate-300 focus:border-indigo-500 focus:bg-white rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all font-sans"
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
-                  title={showPassword ? 'Nascondi password' : 'Mostra password'}
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-            </div>
-
-            <button
-              id="btn-login-submit"
-              type="submit"
-              disabled={isLoading}
-              className={`w-full py-2.5 px-4 bg-gradient-to-r ${roleInfo.color} hover:brightness-110 text-white text-sm font-bold rounded-xl shadow-md flex items-center justify-center space-x-2 transition-all cursor-pointer disabled:opacity-50`}
-            >
-              {isLoading ? (
-                <>
-                  <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  <span>Accesso in corso...</span>
-                </>
-              ) : (
-                <>
-                  <span>Accedi alla Piattaforma</span>
-                  <ArrowRight className="w-4 h-4" />
-                </>
-              )}
-            </button>
-          </form>
-
-          {/* Directory profili demo */}
-          {authorizedProfiles.length > 0 && (
-            <div className="pt-3 border-t border-slate-200 space-y-2.5">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider flex items-center space-x-1.5">
-                  <Users className="w-3.5 h-3.5 text-indigo-600" />
-                  <span>Profili Demo Rapidi ({authorizedProfiles.length})</span>
-                </span>
-                <div className="flex flex-wrap items-center gap-1">
-                  {[
-                    { id: 'all', label: 'Tutti' },
-                    { id: 'referente', label: 'Magazzino' },
-                    { id: 'ufficio_acquisti', label: 'Acquisti' },
-                    { id: 'dirigenza', label: 'DSGA / DS' }
-                  ].map((tab) => (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => setRoleFilter(tab.id as any)}
-                      className={`px-2 py-1 rounded-lg text-[10px] font-bold transition-colors cursor-pointer ${
-                        roleFilter === tab.id
-                          ? 'bg-indigo-600 text-white shadow-2xs'
-                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="relative">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  id="input-profile-search"
-                  type="text"
-                  value={profileSearchQuery}
-                  onChange={(e) => setProfileSearchQuery(e.target.value)}
-                  placeholder="Filtra per ruolo o ufficio..."
-                  className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 focus:border-indigo-400 rounded-lg text-xs text-slate-800 placeholder-slate-400 focus:outline-none"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-48 overflow-y-auto pr-1">
-                {displayedProfiles.length === 0 ? (
-                  <div className="sm:col-span-2 p-3 rounded-lg bg-slate-50 border border-slate-200 text-center text-xs text-slate-500">
-                    Nessun profilo trovato per &quot;{profileSearchQuery}&quot;.
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="sm:col-span-2">
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                      Denominazione Ufficiale Scuola *
+                    </label>
+                    <input
+                      type="text"
+                      value={schoolName}
+                      onChange={(e) => setSchoolName(e.target.value)}
+                      placeholder="es. I.I.S. Statale Galileo Galilei"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white"
+                      required
+                    />
                   </div>
-                ) : (
-                  displayedProfiles.map((p) => {
-                    const roleBadge = getRoleShortBadge(p.role);
-                    const isSelected = emailInput.trim().toLowerCase() === p.email.trim().toLowerCase();
-                    return (
-                      <button
-                        key={p.id}
-                        type="button"
-                        onClick={() => handleSelectProfileForInput(p)}
-                        className={`p-2 rounded-xl border text-left transition-all flex items-center justify-between gap-2 cursor-pointer ${
-                          isSelected
-                            ? 'bg-indigo-50 border-indigo-400 shadow-2xs'
-                            : 'bg-slate-50/70 hover:bg-slate-100 border-slate-200'
-                        }`}
-                      >
-                        <div className="flex items-center space-x-2 min-w-0">
-                          <div
-                            className={`w-7 h-7 rounded-lg ${p.avatarBg || 'bg-indigo-600'} text-white font-bold text-[11px] flex items-center justify-center shrink-0`}
-                          >
-                            {p.name
-                              .split(/\s+/)
-                              .slice(0, 2)
-                              .map((part) => part.charAt(0))
-                              .join('')
-                              .toUpperCase()}
-                          </div>
-                          <div className="min-w-0">
-                            <div className="text-[11px] font-bold text-slate-900 flex items-center space-x-1 truncate">
-                              <span className="truncate">{p.name}</span>
-                              <span className={`px-1.5 py-0.2 rounded text-[8px] font-bold uppercase shrink-0 ${roleBadge.cls}`}>
-                                {roleBadge.label}
-                              </span>
-                            </div>
-                            <div className="text-[9.5px] text-slate-500 font-mono truncate">{p.email}</div>
-                          </div>
-                        </div>
-                      </button>
-                    );
-                  })
-                )}
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                      Codice Meccanografico
+                    </label>
+                    <input
+                      type="text"
+                      value={mechanographicCode}
+                      onChange={(e) => setMechanographicCode(e.target.value)}
+                      placeholder="es. RMIS00000X"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white font-mono uppercase"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                      Codice Fiscale / P.IVA
+                    </label>
+                    <input
+                      type="text"
+                      value={fiscalCode}
+                      onChange={(e) => setFiscalCode(e.target.value)}
+                      placeholder="es. 80000000000"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white font-mono"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                      Codice Univoco Ufficio (Fatturazione)
+                    </label>
+                    <input
+                      type="text"
+                      value={ipaCode}
+                      onChange={(e) => setIpaCode(e.target.value)}
+                      placeholder="es. UFXXXX"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white font-mono uppercase"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                      Indirizzo Sede Centrale
+                    </label>
+                    <input
+                      type="text"
+                      value={schoolAddress}
+                      onChange={(e) => setSchoolAddress(e.target.value)}
+                      placeholder="Via Roma 1, Città (PR)"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">Email PEO Istituto</label>
+                    <input
+                      type="email"
+                      value={schoolPeo}
+                      onChange={(e) => setSchoolPeo(e.target.value)}
+                      placeholder="codice@istruzione.it"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white font-mono"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">Email PEC Istituto</label>
+                    <input
+                      type="email"
+                      value={schoolPec}
+                      onChange={(e) => setSchoolPec(e.target.value)}
+                      placeholder="codice@pec.istruzione.it"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white font-mono"
+                    />
+                  </div>
+                </div>
               </div>
-            </div>
+
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+                <div className="text-xs font-bold text-slate-900 flex items-center space-x-1.5">
+                  <UserPlus className="w-4 h-4 text-emerald-600" />
+                  <span>2. Credenziali Amministratore dell&apos;Istituto</span>
+                </div>
+                <p className="text-[11px] text-slate-600">
+                  Una volta effettuato l&apos;accesso, potrai creare e abilitare gli account per Magazziniere, Ufficio
+                  Acquisti, DSGA e Dirigente Scolastico.
+                </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">Nome e Cognome *</label>
+                    <input
+                      type="text"
+                      value={adminName}
+                      onChange={(e) => setAdminName(e.target.value)}
+                      placeholder="es. Referente IT / DSGA"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white"
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">Email Amministratore *</label>
+                    <input
+                      type="email"
+                      value={adminEmail}
+                      onChange={(e) => setAdminEmail(e.target.value)}
+                      placeholder="admin@scuola.edu.it"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white font-mono"
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">Password Admin *</label>
+                    <input
+                      type="password"
+                      value={adminPassword}
+                      onChange={(e) => setAdminPassword(e.target.value)}
+                      placeholder="Minimo 6 caratteri"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white"
+                      required
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                className="w-full py-2.5 px-4 bg-gradient-to-r from-indigo-600 to-blue-700 hover:brightness-110 text-white text-sm font-bold rounded-xl shadow-md flex items-center justify-center space-x-2 cursor-pointer"
+              >
+                <span>Salva Configurazione Scuola ed Entra come Amministratore</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </form>
+          ) : (
+            /* FORM ACCESSO OPERATORI ABILITATI DALL'AMMINISTRATORE */
+            <>
+              <button
+                type="button"
+                onClick={handleGoogleWorkspaceLogin}
+                disabled={isLoading}
+                className="w-full py-2.5 px-4 bg-slate-50 hover:bg-blue-50 text-slate-800 text-xs font-bold rounded-xl flex items-center justify-center space-x-2.5 transition-all cursor-pointer border border-slate-300 hover:border-blue-400"
+              >
+                <Lock className="w-3.5 h-3.5 text-indigo-600" />
+                <span>Accedi con Google Workspace (solo email abilitate dall&apos;Amministratore)</span>
+              </button>
+
+              <div className="relative flex items-center justify-center">
+                <div className="border-t border-slate-200 w-full" />
+                <span className="bg-white px-3 text-[10px] text-slate-400 uppercase tracking-wider font-semibold shrink-0">
+                  oppure inserisci email e password assegnate
+                </span>
+                <div className="border-t border-slate-200 w-full" />
+              </div>
+
+              <form onSubmit={handleOperatorLogin} className="space-y-3.5">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5 flex items-center space-x-1.5">
+                    <Mail className="w-3.5 h-3.5 text-indigo-600" />
+                    <span>Email Operatore Abilitato *</span>
+                  </label>
+                  <input
+                    type="email"
+                    value={emailInput}
+                    onChange={(e) => {
+                      setEmailInput(e.target.value);
+                      if (errorMessage) setErrorMessage('');
+                    }}
+                    placeholder="nome.cognome@istituto.edu.it"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 focus:border-indigo-500 focus:bg-white rounded-xl text-sm text-slate-900 focus:outline-none"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5 flex items-center space-x-1.5">
+                    <Key className="w-3.5 h-3.5 text-indigo-600" />
+                    <span>Password *</span>
+                  </label>
+                  <div className="relative">
+                    <input
+                      ref={passwordInputRef}
+                      type={showPassword ? 'text' : 'password'}
+                      value={passwordInput}
+                      onChange={(e) => {
+                        setPasswordInput(e.target.value);
+                        if (errorMessage) setErrorMessage('');
+                      }}
+                      placeholder="Inserisci la password assegnata"
+                      className="w-full pl-3.5 pr-10 py-2.5 bg-slate-50 border border-slate-300 focus:border-indigo-500 focus:bg-white rounded-xl text-sm text-slate-900 focus:outline-none"
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className={`w-full py-2.5 px-4 bg-gradient-to-r ${roleInfo.color} hover:brightness-110 text-white text-sm font-bold rounded-xl shadow-md flex items-center justify-center space-x-2 transition-all cursor-pointer`}
+                >
+                  <span>Accedi al Sistema</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </form>
+            </>
           )}
         </div>
       </main>
