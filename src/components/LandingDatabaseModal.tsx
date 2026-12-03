@@ -140,7 +140,7 @@ export const LandingDatabaseModal: React.FC<LandingDatabaseModalProps> = ({
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {/* Magazziniere: Daniele Graziosi */}
+              {/* Magazziniere: */}
               <div className="p-3 rounded-xl border border-emerald-200 bg-emerald-50/40 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between">
@@ -153,7 +153,7 @@ export const LandingDatabaseModal: React.FC<LandingDatabaseModalProps> = ({
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-600 mt-1">
-                    Accesso operativo: <strong>daniele.graziosi@...</strong>, <strong>luca.vagheggini@...</strong>, <strong>davide.moroni@...</strong>, <strong>fausto.ravasi@...</strong>, <strong>mariarobertaferrari@...</strong>, <strong>marco.moriello@...</strong>, <strong>silvia.donnarumma@...</strong> e colleghi di plesso. Creazione richieste, carico merci e spunta bolle DDT.
+                    Accesso operativo: <strong>magazziniere@...</strong>, <strong>magazziniere@...</strong>, <strong>magazziniere@...</strong>, <strong>magazziniere@...</strong>, <strong>magazziniere@...</strong>, <strong>magazziniere@...</strong>, <strong>magazziniere@...</strong> e colleghi di plesso. Creazione richieste, carico merci e spunta bolle DDT.
                   </p>
                 </div>
                 <div className="mt-3 pt-2 border-t border-emerald-200/60 flex items-center justify-between gap-1 flex-wrap">
@@ -166,12 +166,12 @@ export const LandingDatabaseModal: React.FC<LandingDatabaseModalProps> = ({
                   </button>
                   <div className="flex items-center gap-1 flex-wrap">
                     <button
-                      onClick={() => handleCopyLink('referente&auth=vagheggini', 'vagheggini')}
+                      onClick={() => handleCopyLink('referente&auth=magazziniere', 'magazziniere')}
                       className="p-1 px-1.5 rounded bg-teal-600 hover:bg-teal-700 text-white text-xs flex items-center space-x-1 shadow-2xs cursor-pointer"
-                      title="Copia link diretto per Luca Vagheggini (accesso immediato senza Errore 403/404)"
+                      title="Copia link diretto per  magazziniere (accesso immediato senza Errore 403/404)"
                     >
-                      {copiedKey === 'vagheggini' ? <Check className="w-3 h-3 text-white" /> : <Copy className="w-3 h-3 text-teal-200" />}
-                      <span className="text-[10px] font-bold">Vagheggini</span>
+                      {copiedKey === 'magazziniere' ? <Check className="w-3 h-3 text-white" /> : <Copy className="w-3 h-3 text-teal-200" />}
+                      <span className="text-[10px] font-bold">magazziniere</span>
                     </button>
                     <button
                       onClick={() => handleCopyLink('referente&auth=graziosi', 'graziosi')}
@@ -182,28 +182,28 @@ export const LandingDatabaseModal: React.FC<LandingDatabaseModalProps> = ({
                       <span className="text-[10px] font-bold">Graziosi</span>
                     </button>
                     <button
-                      onClick={() => handleCopyLink('referente&auth=lombardi', 'lombardi')}
+                      onClick={() => handleCopyLink('referente&auth=magazziniere', 'magazziniere')}
                       className="p-1 px-1.5 rounded bg-emerald-700 hover:bg-emerald-800 text-white text-xs flex items-center space-x-1 shadow-2xs cursor-pointer"
                       title="Copia link diretto per Barbara Lombardi (accesso immediato senza Errore 403/404)"
                     >
-                      {copiedKey === 'lombardi' ? <Check className="w-3 h-3 text-white" /> : <Copy className="w-3 h-3 text-emerald-200" />}
+                      {copiedKey === 'magazziniere' ? <Check className="w-3 h-3 text-white" /> : <Copy className="w-3 h-3 text-emerald-200" />}
                       <span className="text-[10px] font-bold">Lombardi</span>
                     </button>
                     <button
-                      onClick={() => handleCopyLink('referente&auth=riccio', 'riccio')}
+                      onClick={() => handleCopyLink('referente&auth=magazziniere', 'magazziniere')}
                       className="p-1 px-1.5 rounded bg-teal-700 hover:bg-teal-800 text-white text-xs flex items-center space-x-1 shadow-2xs cursor-pointer"
-                      title="Copia link diretto per Antonio Salvatore Riccio (accesso immediato senza Errore 403/404)"
+                      title="Copia link diretto per magazziniere (accesso immediato senza Errore 403/404)"
                     >
-                      {copiedKey === 'riccio' ? <Check className="w-3 h-3 text-white" /> : <Copy className="w-3 h-3 text-teal-200" />}
+                      {copiedKey === 'magazziniere' ? <Check className="w-3 h-3 text-white" /> : <Copy className="w-3 h-3 text-teal-200" />}
                       <span className="text-[10px] font-bold">Riccio</span>
                     </button>
                     <button
-                      onClick={() => handleCopyLink('referente&auth=moroni', 'moroni')}
+                      onClick={() => handleCopyLink('referente&auth=magazziniere', 'magazziniere')}
                       className="p-1 px-1.5 rounded bg-emerald-700 hover:bg-emerald-800 text-white text-xs flex items-center space-x-1 shadow-2xs cursor-pointer"
-                      title="Copia link diretto per Davide Moroni (accesso immediato senza Errore 403/404)"
+                      title="Copia link diretto per magazziniere (accesso immediato senza Errore 403/404)"
                     >
-                      {copiedKey === 'moroni' ? <Check className="w-3 h-3 text-white" /> : <Copy className="w-3 h-3 text-emerald-200" />}
-                      <span className="text-[10px] font-bold">Moroni</span>
+                      {copiedKey === 'magazziniere' ? <Check className="w-3 h-3 text-white" /> : <Copy className="w-3 h-3 text-emerald-200" />}
+                      <span className="text-[10px] font-bold">magazziniere</span>
                     </button>
                     <button
                       onClick={() => handleCopyLink('referente', 'ref')}
