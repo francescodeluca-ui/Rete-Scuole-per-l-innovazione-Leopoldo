@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useRef } from 'react';
 import { AuthenticatedUser, UserProfile, UserRole } from '../types';
 import { auth } from '../services/firebase';
+import { auth, saveLandingUser } from '../services/firebase';
 import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 import {
   Building2,
