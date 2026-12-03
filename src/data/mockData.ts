@@ -13,7 +13,6 @@ import {
 } from '../types';
 
 export const USER_PROFILES: Record<UserRole, UserProfile> = {
-  export const USER_PROFILES: Record<UserRole, UserProfile> = {
   referente: {
     id: 'user_magazziniere_1',
     name: 'Magazziniere Plesso A',
