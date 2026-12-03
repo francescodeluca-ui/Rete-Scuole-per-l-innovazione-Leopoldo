@@ -44,6 +44,7 @@ import { NotificationsModal } from './components/NotificationsModal';
 import { MovementHistoryModal } from './components/MovementHistoryModal';
 import { SchoolAuthGate, SCHOOL_OPERATORS_STORAGE_KEY } from './components/SchoolAuthGate';
 import { SchoolAdminModal } from './components/SchoolAdminModal';
+import { SchoolAdminModal } from './components/SchoolAdminModal';
 import { DeploymentGuideModal } from './components/DeploymentGuideModal';
 import { StockResetModal } from './components/StockResetModal';
 import { BudgetConfigModal } from './components/BudgetConfigModal';
