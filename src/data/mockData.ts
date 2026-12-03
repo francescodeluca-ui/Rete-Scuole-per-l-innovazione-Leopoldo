@@ -13,16 +13,17 @@ import {
 } from '../types';
 
 export const USER_PROFILES: Record<UserRole, UserProfile> = {
+  export const USER_PROFILES: Record<UserRole, UserProfile> = {
   referente: {
-    id: 'user_graziosi',
-    name: 'Daniele Graziosi',
+    id: 'user_magazziniere_1',
+    name: 'Magazziniere Plesso A',
     role: 'referente',
     roleTitle: 'Magazziniere',
     roleBadge: 'Magazzino & Scorte',
-    email: 'daniele.graziosi@isisleopoldo2dilorena.edu.it',
+    email: 'magazzino.plessoa@scuola-esempio.edu.it',
     avatarBg: 'bg-emerald-600',
-    description: 'Compito del Magazziniere (Daniele Graziosi): Invia richiesta ordine a Ufficio Acquisti, scarica beni, controllo bolla DDT e carico giacenza.',
-    building: 'plesso Cittadella'
+    description: 'Compito del Magazziniere: Invia richiesta ordine a Ufficio Acquisti, scarica beni, controllo bolla DDT e carico giacenza.',
+    building: 'Magazzino Centrale'
   },
   ufficio_acquisti: {
     id: 'ufficio_acquisti',
@@ -30,7 +31,7 @@ export const USER_PROFILES: Record<UserRole, UserProfile> = {
     role: 'ufficio_acquisti',
     roleTitle: 'Ufficio Acquisti',
     roleBadge: 'Ufficio Acquisti • Ordini & CIG',
-    email: 'ufficio.acquisti@isisleopoldo2dilorena.edu.it',
+    email: 'ufficio.acquisti@scuola-esempio.edu.it',
     avatarBg: 'bg-blue-600',
     description: 'Compito Ufficio Acquisti: Riceve richieste del magazziniere, quantifica ordine (costo + IVA), inoltra a DSGA per visto, poi emette ordine CIG e spedisce al fornitore.'
   },
@@ -40,7 +41,7 @@ export const USER_PROFILES: Record<UserRole, UserProfile> = {
     role: 'dsga',
     roleTitle: 'DSGA',
     roleBadge: 'DSGA • Direzione Servizi Gen. e Amm.',
-    email: 'dsga@isisleopoldo2dilorena.edu.it',
+    email: 'dsga@scuola-esempio.edu.it',
     avatarBg: 'bg-indigo-700',
     description: 'Compito DSGA: Riceve la richiesta valorizzata da Ufficio Acquisti, appone il visto di regolarità contabile, imputa il capitolo di bilancio e autorizza la spesa.'
   },
@@ -50,282 +51,158 @@ export const USER_PROFILES: Record<UserRole, UserProfile> = {
     role: 'ds',
     roleTitle: 'Dirigente Scolastico (DS)',
     roleBadge: 'Dirigenza Scolastica • Legale Rappresentante',
-    email: 'dirigente@isisleopoldo2dilorena.edu.it',
+    email: 'dirigente@scuola-esempio.edu.it',
     avatarBg: 'bg-purple-700',
     description: 'Compito Dirigente Scolastico: Direzione istituzionale, determine a contrarre, approvazione acquisti e supervisione Programma Annuale.'
   },
   editor: {
     id: 'editor',
-    name: 'Davide Balbo',
+    name: 'Amministratore Sistema',
     role: 'editor',
     roleTitle: 'Editor & Amministratore Globale',
     roleBadge: 'Editor • Controllo Completo',
-    email: 'davide.balbo@isisleopoldo2dilorena.edu.it',
+    email: 'admin.sistema@scuola-esempio.edu.it',
     avatarBg: 'bg-rose-700',
-    description: 'Editor con Controllo Completo: modifica dell\'applicazione, gestione completa di utenti, catalogo, workflow, ordini, visti e bilancio.',
+    description: 'Editor con Controllo Completo: configurazione dell\'applicazione, gestione completa di utenti, catalogo, workflow, ordini, visti e bilancio.',
     isEditor: true,
     hasFullControl: true
   }
 };
 
 export const INITIAL_USER_PROFILES: UserProfile[] = [
-  // --- DSGA ---
   {
-    id: 'user_deluca',
-    name: 'Francesco De Luca',
+    id: 'user_dsga',
+    name: 'Direttore SGA (DSGA)',
     role: 'dsga',
     roleTitle: 'DSGA (Direttore Servizi Gen. e Amm.)',
     roleBadge: 'DSGA • Visto Contabile & Direzione',
-    email: 'francesco.deluca@isisleopoldo2dilorena.edu.it',
+    email: 'dsga@scuola-esempio.edu.it',
     avatarBg: 'bg-indigo-700',
     description: 'DSGA: riceve la richiesta valorizzata da Ufficio Acquisti, appone il visto contabile, imputa il capitolo di bilancio e autorizza la spesa.',
-    building: 'Sede Centrale Cittadella',
-    createdAt: '2025-09-01'
+    building: 'Sede Centrale',
+    createdAt: '2026-09-01'
   },
-  // --- AMMINISTRATIVI (UFFICIO ACQUISTI) ---
   {
-    id: 'user_ierace',
-    name: 'Valerio Ierace',
+    id: 'user_aa_acquisti_1',
+    name: 'Assistente Amministrativo 1',
     role: 'ufficio_acquisti',
     roleTitle: 'Assistente Amministrativo (Ufficio Acquisti)',
     roleBadge: 'Ufficio Acquisti • Ordini & CIG',
-    email: 'valerio.ierace@isisleopoldo2dilorena.edu.it',
+    email: 'acquisti1@scuola-esempio.edu.it',
     avatarBg: 'bg-blue-600',
     description: 'Ufficio Acquisti: riceve richieste del magazziniere, inserisce costo + IVA per visto DSGA, inserisce CIG e dati fornitore ed emette l\'ordine.',
-    building: 'Sede Centrale Cittadella',
-    createdAt: '2025-09-01'
+    building: 'Sede Centrale',
+    createdAt: '2026-09-01'
   },
   {
-    id: 'user_didonato',
-    name: 'Agata Di Donato',
+    id: 'user_aa_acquisti_2',
+    name: 'Assistente Amministrativo 2',
     role: 'ufficio_acquisti',
     roleTitle: 'Assistente Amministrativo (Ufficio Acquisti)',
     roleBadge: 'Ufficio Acquisti • Ordini & CIG',
-    email: 'agata.didonato@isisleopoldo2dilorena.edu.it',
+    email: 'acquisti2@scuola-esempio.edu.it',
     avatarBg: 'bg-sky-600',
     description: 'Ufficio Acquisti: gestione preventivi fornitore, istruttoria contabile CIG e inoltro ordini.',
-    building: 'Sede Centrale Cittadella',
-    createdAt: '2025-09-01'
+    building: 'Sede Centrale',
+    createdAt: '2026-09-01'
   },
   {
     id: 'user_ufficio_acquisti_gen',
-    name: 'Ufficio Acquisti (Generale)',
+    name: 'Ufficio Acquisti (Casella Generale)',
     role: 'ufficio_acquisti',
     roleTitle: 'Assistente Amministrativo (Ufficio Acquisti)',
     roleBadge: 'Ufficio Acquisti • Ordini & CIG',
-    email: 'ufficio.acquisti@isisleopoldo2dilorena.edu.it',
+    email: 'ufficio.acquisti@scuola-esempio.edu.it',
     avatarBg: 'bg-blue-700',
     description: 'Casella istituzionale Ufficio Acquisti: gestione richieste magazzino, determine, quantificazioni e ordini MePA.',
-    building: 'Sede Centrale Cittadella',
-    createdAt: '2025-09-01'
+    building: 'Sede Centrale',
+    createdAt: '2026-09-01'
   },
-  // --- MAGAZZINIERI ---
   {
-    id: 'user_graziosi',
-    name: 'Daniele Graziosi',
+    id: 'user_magazziniere_1',
+    name: 'Referente Magazzino Centrale',
     role: 'referente',
     roleTitle: 'Magazziniere',
     roleBadge: 'Magazzino & Scorte',
-    email: 'daniele.graziosi@isisleopoldo2dilorena.edu.it',
+    email: 'magazzino.centrale@scuola-esempio.edu.it',
     avatarBg: 'bg-emerald-600',
     description: 'Magazziniere: invio richieste fabbisogno, scarico beni, riscontro bolle DDT e carico giacenza.',
-    building: 'plesso Cittadella',
-    createdAt: '2025-09-01'
+    building: 'Magazzino Centrale',
+    createdAt: '2026-09-01'
   },
   {
-    id: 'user_vagheggini',
-    name: 'Luca Vagheggini',
+    id: 'user_magazziniere_2',
+    name: 'Referente Succursale',
     role: 'referente',
     roleTitle: 'Magazziniere',
     roleBadge: 'Magazzino & Scorte',
-    email: 'luca.vagheggini@isisleopoldo2dilorena.edu.it',
+    email: 'magazzino.succursale@scuola-esempio.edu.it',
     avatarBg: 'bg-teal-600',
-    description: 'Magazziniere: invio richieste fabbisogno, scarico beni, riscontro bolle DDT e carico giacenza.',
-    building: 'plesso Cittadella',
-    createdAt: '2025-09-01'
-  },
-  {
-    id: 'user_andolina',
-    name: 'Maria Andolina',
-    role: 'referente',
-    roleTitle: 'Magazziniere',
-    roleBadge: 'Magazzino & Scorte',
-    email: 'maria.andolina@isisleopoldo2dilorena.edu.it',
-    avatarBg: 'bg-emerald-600',
-    description: 'Magazziniere: invia richiesta a Ufficio Acquisti, integra prodotti, controllo magazzino, verifica DDT e carico giacenza.',
-    building: 'Sede Centrale Cittadella',
-    createdAt: '2025-09-01'
-  },
-  {
-    id: 'user_toni',
-    name: 'Cristina Toni',
-    role: 'referente',
-    roleTitle: 'Magazziniere',
-    roleBadge: 'Magazzino & Scorte',
-    email: 'cristina.toni@isisleopoldo2dilorena.edu.it',
-    avatarBg: 'bg-teal-600',
-    description: 'Magazziniere: controllo scorte, verifica DDT e giacenza magazzino.',
-    building: 'Sede Centrale Cittadella',
-    createdAt: '2025-09-01'
-  },
-  {
-    id: 'user_campanella',
-    name: 'Laura Campanella',
-    role: 'referente',
-    roleTitle: 'Magazziniere',
-    roleBadge: 'Magazzino & Scorte',
-    email: 'laura.campanella@isisleopoldo2dilorena.edu.it',
-    avatarBg: 'bg-green-600',
     description: 'Magazziniere: controllo magazzino, ricezione merci e spunta DDT.',
-    building: 'Sede Via Meda',
-    createdAt: '2025-09-01'
+    building: 'Plesso Succursale',
+    createdAt: '2026-09-01'
   },
   {
-    id: 'user_ducci',
-    name: 'Brunella Ducci',
+    id: 'user_magazziniere_3',
+    name: 'Referente Laboratori Scientifici',
     role: 'referente',
     roleTitle: 'Magazziniere',
     roleBadge: 'Magazzino & Scorte',
-    email: 'brunella.ducci@isisleopoldo2dilorena.edu.it',
-    avatarBg: 'bg-emerald-600',
-    description: 'Magazziniere: controllo scorte, ricezione merci, gestione giacenze e spunta bolle DDT.',
-    building: 'Sede Via Meda',
-    createdAt: '2025-09-01'
-  },
-  {
-    id: 'user_clericuzio',
-    name: 'Lucia Clericuzio',
-    role: 'referente',
-    roleTitle: 'Magazziniere',
-    roleBadge: 'Magazzino & Scorte',
-    email: 'lucia.clericuzio@isisleopoldo2dilorena.edu.it',
+    email: 'lab.scienze@scuola-esempio.edu.it',
     avatarBg: 'bg-emerald-700',
     description: 'Magazziniere: monitoraggio scorte didattiche e carico merci.',
-    building: 'Sede Centrale Cittadella',
-    createdAt: '2025-09-01'
+    building: 'Laboratorio Chimica',
+    createdAt: '2026-09-01'
   },
   {
-    id: 'user_disomma',
-    name: 'Antonietta Di Somma',
+    id: 'user_magazziniere_4',
+    name: 'Referente Igiene & Sanificazione',
     role: 'referente',
     roleTitle: 'Magazziniere',
     roleBadge: 'Magazzino & Scorte',
-    email: 'antonietta.disomma@isisleopoldo2dilorena.edu.it',
+    email: 'igiene.plessi@scuola-esempio.edu.it',
     avatarBg: 'bg-teal-700',
     description: 'Magazziniere: gestione forniture igiene/sanificazione e spunta DDT.',
-    building: 'Sede Centrale Cittadella',
-    createdAt: '2025-09-01'
+    building: 'Magazzino Detersivi',
+    createdAt: '2026-09-01'
   },
   {
-    id: 'user_ravasi',
-    name: 'Fausto Ravasi',
+    id: 'user_magazziniere_5',
+    name: 'Referente Azienda Agraria',
     role: 'referente',
     roleTitle: 'Magazziniere',
     roleBadge: 'Magazzino & Scorte',
-    email: 'fausto.ravasi@isisleopoldo2dilorena.edu.it',
-    avatarBg: 'bg-emerald-700',
-    description: 'Magazziniere: gestione scorte azienda agraria e spunta carichi con bolla DDT.',
-    building: 'Magazzino Azienda agraria',
-    createdAt: '2025-09-01'
-  },
-  {
-    id: 'user_ferrari',
-    name: 'Maria Roberta Ferrari',
-    role: 'referente',
-    roleTitle: 'Magazziniere',
-    roleBadge: 'Magazzino & Scorte',
-    email: 'mariarobertaferrari@isisleopoldo2dilorena.edu.it',
-    avatarBg: 'bg-emerald-600',
-    description: 'Magazziniere: invio richieste fabbisogno, scarico beni, riscontro bolle DDT e carico giacenza.',
-    building: 'Sede Centrale Cittadella',
-    createdAt: '2025-09-01'
-  },
-  {
-    id: 'user_moriello',
-    name: 'Marco Moriello',
-    role: 'referente',
-    roleTitle: 'Magazziniere',
-    roleBadge: 'Magazzino & Scorte',
-    email: 'marco.moriello@isisleopoldo2dilorena.edu.it',
-    avatarBg: 'bg-teal-600',
-    description: 'Magazziniere: invio richieste fabbisogno, scarico beni, riscontro bolle DDT e carico giacenza.',
-    building: 'Sede Centrale Cittadella',
-    createdAt: '2025-09-01'
-  },
-  {
-    id: 'user_donnarumma',
-    name: 'Silvia Donnarumma',
-    role: 'referente',
-    roleTitle: 'Magazziniere',
-    roleBadge: 'Magazzino & Scorte',
-    email: 'silvia.donnarumma@isisleopoldo2dilorena.edu.it',
+    email: 'azienda.agraria@scuola-esempio.edu.it',
     avatarBg: 'bg-green-600',
-    description: 'Magazziniere: invio richieste fabbisogno, scarico beni, riscontro bolle DDT e carico giacenza.',
-    building: 'Sede Centrale Cittadella',
-    createdAt: '2025-09-01'
+    description: 'Magazziniere: gestione scorte azienda agraria e spunta carichi con bolla DDT.',
+    building: 'Magazzino Azienda Agraria',
+    createdAt: '2026-09-01'
   },
   {
-    id: 'user_lombardi',
-    name: 'Barbara Lombardi',
-    role: 'referente',
-    roleTitle: 'Magazziniere',
-    roleBadge: 'Magazzino & Scorte',
-    email: 'barbara.lombardi@isisleopoldo2dilorena.edu.it',
-    avatarBg: 'bg-emerald-600',
-    description: 'Magazziniere: invio richieste fabbisogno, scarico beni, riscontro bolle DDT e carico giacenza.',
-    building: 'Sede Centrale Cittadella',
-    createdAt: '2026-11-25'
-  },
-  {
-    id: 'user_riccio',
-    name: 'Antonio Salvatore Riccio',
-    role: 'referente',
-    roleTitle: 'Magazziniere',
-    roleBadge: 'Magazzino & Scorte',
-    email: 'antoniosalvatore.riccio@isisleopoldo2dilorena.edu.it',
-    avatarBg: 'bg-teal-600',
-    description: 'Magazziniere: invio richieste fabbisogno, scarico beni, riscontro bolle DDT e carico giacenza.',
-    building: 'Sede Centrale Cittadella',
-    createdAt: '2026-11-25'
-  },
-  {
-    id: 'user_moroni',
-    name: 'Davide Moroni',
-    role: 'referente',
-    roleTitle: 'Magazziniere',
-    roleBadge: 'Magazzino & Scorte',
-    email: 'davide.moroni@isisleopoldo2dilorena.edu.it',
-    avatarBg: 'bg-emerald-600',
-    description: 'Magazziniere: invio richieste fabbisogno, scarico beni, riscontro bolle DDT e carico giacenza.',
-    building: 'Sede Centrale Cittadella',
-    createdAt: '2026-12-03'
-  },
-  {
-    id: 'user_balbo',
-    name: 'Davide Balbo',
+    id: 'user_editor_admin',
+    name: 'Referente Informatica & Editor',
     role: 'referente',
     roleTitle: 'Magazziniere & Editor Globale',
     roleBadge: 'Magazziniere • Editor Globale',
-    email: 'davide.balbo@isisleopoldo2dilorena.edu.it',
+    email: 'admin.informatica@scuola-esempio.edu.it',
     avatarBg: 'bg-rose-700',
     description: 'Magazziniere ed Editor con Controllo Completo: gestione scorte Magazzino Informatica, richieste ordini, DDT, catalogo e workflow.',
     building: 'Magazzino Informatica',
     isEditor: true,
     hasFullControl: true,
-    createdAt: '2025-09-01'
+    createdAt: '2026-09-01'
   },
-  // --- DIRIGENTE SCOLASTICO ---
   {
-    id: 'user_simoni',
-    name: 'Claudio Simoni',
+    id: 'user_ds',
+    name: 'Dirigente Scolastico',
     role: 'ds',
     roleTitle: 'Dirigente Scolastico (DS)',
     roleBadge: 'Dirigenza Scolastica • Legale Rappresentante',
-    email: 'dirigente@isisleopoldo2dilorena.edu.it',
+    email: 'dirigente@scuola-esempio.edu.it',
     avatarBg: 'bg-purple-700',
     description: 'Dirigente Scolastico (DS): legale rappresentante dell\'Istituto, determine a contrarre, approvazione acquisti.',
     building: 'Presidenza - Sede Centrale',
-    createdAt: '2025-09-01'
+    createdAt: '2026-09-01'
   }
 ];
 
