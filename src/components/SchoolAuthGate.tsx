@@ -228,6 +228,7 @@ export const SchoolAuthGate: React.FC<SchoolAuthGateProps> = ({
     try {
       localStorage.setItem(SCHOOL_CONFIG_STORAGE_KEY, JSON.stringify(newSchoolConfig));
       localStorage.setItem(SCHOOL_OPERATORS_STORAGE_KEY, JSON.stringify(updatedOperators));
+      saveLandingUser(adminProfile).catch((err) => console.error('Sync Firestore admin:', err));
     } catch (err) {
       console.error('Errore salvataggio configurazione scuola:', err);
     }
