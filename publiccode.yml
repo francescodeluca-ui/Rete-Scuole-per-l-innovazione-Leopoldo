@@ -1,0 +1,65 @@
+publiccodeYmlVersion: '0.4'
+name: Rete Scuole per l'Innovazione Leopoldo
+applicationSuite: Gestione Magazzino e Ciclo Passivo Scolastico
+url: 'https://github.com/francescodeluca-ui/Rete-Scuole-per-l-innovazione-Leopoldo'
+releaseDate: '2026-12-03'
+softwareVersion: '1.0.0'
+developmentStatus: stable
+softwareType: standalone/web
+platforms:
+  - web
+categories:
+  - accounting
+  - asset-management
+  - inventory-management
+  - procurement
+usedBy:
+  - ISIS Leopoldo II di Lorena
+roadmap: 'https://github.com/francescodeluca-ui/Rete-Scuole-per-l-innovazione-Leopoldo/issues'
+legal:
+  license: MIT
+  mainCopyrightOwner: Francesco De Luca
+  repoOwner: Francesco De Luca
+  authorsFile: README.md
+maintenance:
+  type: internal
+  contacts:
+    - name: Francesco De Luca
+      email: francesco.deluca@isisleopoldo2dilorena.edu.it
+localisation:
+  localisationReady: false
+  availableLanguages:
+    - it
+description:
+  it:
+    localisedName: Rete Scuole per l'Innovazione Leopoldo - Gestionale Magazzino e Ordini
+    shortDescription: Gestionale web per magazzini scolastici, richieste di acquisto, CIG/MePA e controllo Programma Annuale.
+    longDescription: >
+      Applicazione web progettata per gli istituti scolastici per digitalizzare
+      e integrare la gestione dei magazzini multi-plesso, il controllo delle scorte,
+      il flusso autorizzativo delle richieste di fabbisogno e l'imputazione al
+      Programma Annuale. Il sistema gestisce cinque profili operativi (Magazziniere,
+      Ufficio Acquisti, DSGA, Dirigente Scolastico, Editor) accompagnando ogni
+      procedura dalla richiesta di reintegro alla quantificazione con IVA, visto di
+      regolarità contabile, assegnazione CIG/MePA, emissione ordine e carico DDT.
+    documentation: 'https://github.com/francescodeluca-ui/Rete-Scuole-per-l-innovazione-Leopoldo#readme'
+    features:
+      - Gestione scorte e giacenze suddivise per plessi, laboratori e magazzini interni
+      - Workflow autorizzativo integrato tra Magazziniere, Ufficio Acquisti, DSGA e Dirigente Scolastico
+      - Gestione richieste di fabbisogno, quantificazione spesa con IVA e carico/scarico con bolla DDT
+      - Gestione anagrafica fornitori accreditati, codici MePA/Consip e tracciamento CIG
+      - Monitoraggio stanziato, impegnato e speso sui capitoli del Programma Annuale
+it:
+  countryExtensionVersion: '0.2'
+  conforme:
+    lineeGuidaDesign: false
+    modelloInteroperabilita: false
+    gdpr: true
+    accessibilita: false
+  piattaforme:
+    spid: false
+    cie: false
+    pagopa: false
+    io: false
+  riuso:
+    codiceIPA: CODICE_IPA_SCUOLA
