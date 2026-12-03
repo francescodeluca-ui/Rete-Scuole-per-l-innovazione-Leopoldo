@@ -163,130 +163,29 @@ const normalizeBuildingName = (b?: string): string => {
   return b;
 };
 
-const SCHOOL_VALID_DOMAINS = ['isisleopoldo2dilorena.edu.it', 'leopoldo2dilorena.edu.it'];
-const BLOCKED_FAKE_EMAILS = new Set(['acquisti@isisleopoldo2dilorena.edu.it', 'acquisti@leopoldo2dilorena.edu.it']);
-
-const isBlockedProfile = (p?: { id?: string; email?: string } | null): boolean => {
-  if (!p) return true;
-  const emailLower = (p.email || '').trim().toLowerCase();
-  return p.id === 'user_acquisti_gen' || BLOCKED_FAKE_EMAILS.has(emailLower);
+const getAdminConfiguredOperators = (): UserProfile[] => {
+  if (typeof window === 'undefined') return [];
+  try {
+    const saved = localStorage.getItem(SCHOOL_OPERATORS_STORAGE_KEY);
+    if (!saved) return [];
+    const parsed: UserProfile[] = JSON.parse(saved);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
 };
 
 const matchSchoolUserProfile = (
   profiles: UserProfile[],
-  rawEmail: string,
-  displayNameHint?: string
+  rawEmail: string
 ): UserProfile | undefined => {
   const emailLower = (rawEmail || '').trim().toLowerCase();
-  if (!emailLower || BLOCKED_FAKE_EMAILS.has(emailLower)) return undefined;
-
-  const activeProfiles = profiles.filter((p) => !isBlockedProfile(p));
-
-  const exact = activeProfiles.find((p) => p.email.trim().toLowerCase() === emailLower);
-  if (exact) return exact;
-
-  const [userPart, domainPart] = emailLower.split('@');
-  if (!userPart || !domainPart || !SCHOOL_VALID_DOMAINS.includes(domainPart)) {
-    return undefined;
-  }
-
-  // Alias istituzionale Workspace del Dirigente Scolastico RUP (claudio.simoni@)
-  if (userPart === 'claudio.simoni' || userPart === 'simoni.claudio') {
-    const dsProfile = activeProfiles.find((p) => p.role === 'ds' || p.id === 'user_simoni');
-    if (dsProfile) return dsProfile;
-  }
-
-  const sameUsername = activeProfiles.find((p) => {
-    const [pu, pd] = p.email.trim().toLowerCase().split('@');
-    return pu === userPart && SCHOOL_VALID_DOMAINS.includes(pd);
-  });
-  if (sameUsername) return sameUsername;
-
-  // Consenti variante nome.cognome <-> cognome.nome, iniziale.cognome (es. l.vagheggini) o cognome univoco (es. vagheggini)
-  const cleanUser = userPart.replace(/[^a-z0-9]/g, '');
-  const tokens = userPart.split(/[._-]+/).filter((t) => t.length >= 2);
-  const allParts = userPart.split(/[._-]+/).filter(Boolean);
-  const nameHintLower = (displayNameHint || '').trim().toLowerCase();
-
-  const tokenMatched = activeProfiles.find((p) => {
-    const [pu, pd] = p.email.trim().toLowerCase().split('@');
-    if (!pu || !SCHOOL_VALID_DOMAINS.includes(pd)) return false;
-
-    const cleanPu = pu.replace(/[^a-z0-9]/g, '');
-    if (cleanPu === cleanUser) return true;
-
-    const pTokens = pu.split(/[._-]+/).filter((t) => t.length >= 2);
-    if (tokens.length >= 2 && pTokens.length >= 2) {
-      const allPresent = pTokens.every((pt) => tokens.some((ut) => ut === pt));
-      if (allPresent) return true;
-    }
-
-    // Match iniziale nome + cognome (es. l.vagheggini@...) oppure solo cognome univoco (>= 4 caratteri)
-    if (allParts.length >= 1 && pTokens.length >= 2) {
-      const pFirst = pTokens[0];
-      const pLast = pTokens[pTokens.length - 1];
-      const hasLast = allParts.some((ap) => ap === pLast && pLast.length >= 4);
-      if (hasLast) {
-        if (allParts.length === 1) return true;
-        const firstToken = allParts[0];
-        if (firstToken === pFirst || (firstToken.length === 1 && pFirst.startsWith(firstToken))) {
-          return true;
-        }
-      }
-    }
-
-    const nameParts = p.name.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    if (nameHintLower && nameParts.length >= 2 && nameParts.every((np) => nameHintLower.includes(np))) {
-      return true;
-    }
-
-    return false;
-  });
-
-  if (tokenMatched) return tokenMatched;
-
-  return undefined;
+  if (!emailLower) return undefined;
+  return profiles.find((p) => p.email.trim().toLowerCase() === emailLower);
 };
 
 const getMergedUserProfilesSnapshot = (): UserProfile[] => {
-  if (typeof window === 'undefined') return INITIAL_USER_PROFILES.filter((p) => !isBlockedProfile(p));
-  try {
-    const saved = localStorage.getItem('magazzino_user_profiles');
-    if (!saved) return INITIAL_USER_PROFILES.filter((p) => !isBlockedProfile(p));
-    const parsed: UserProfile[] = JSON.parse(saved);
-    if (!Array.isArray(parsed) || parsed.length === 0) {
-      return INITIAL_USER_PROFILES.filter((p) => !isBlockedProfile(p));
-    }
-
-    const filteredSaved = parsed.filter((p) => !isBlockedProfile(p));
-    const alignedInitial = INITIAL_USER_PROFILES.filter((p) => !isBlockedProfile(p)).map((init) => {
-      const found = filteredSaved.find(
-        (p) => p.id === init.id || p.email.trim().toLowerCase() === init.email.trim().toLowerCase()
-      );
-      if (!found) return init;
-      if (found._editedAt) return found;
-      return {
-        ...found,
-        name: init.name,
-        email: init.email,
-        role: init.role,
-        roleTitle: init.roleTitle,
-        roleBadge: init.roleBadge,
-        description: init.description,
-        isEditor: init.isEditor,
-        hasFullControl: init.hasFullControl
-      };
-    });
-    const extraSaved = filteredSaved.filter(
-      (p) =>
-        !INITIAL_USER_PROFILES.some(
-          (init) => init.id === p.id || init.email.trim().toLowerCase() === p.email.trim().toLowerCase()
-        )
-    );
-    return [...alignedInitial, ...extraSaved];
-  } catch {
-    return INITIAL_USER_PROFILES.filter((p) => !isBlockedProfile(p));
-  }
+  return getAdminConfiguredOperators();
 };
 
 const findDirectUrlProfile = (profiles: UserProfile[]): UserProfile | undefined => {
@@ -294,69 +193,34 @@ const findDirectUrlProfile = (profiles: UserProfile[]): UserProfile | undefined 
   try {
     const params = new URLSearchParams(window.location.search);
     const roleParam = (params.get('role') || '').trim().toLowerCase();
-    const rawQuery = (params.get('auth') || params.get('user') || params.get('editor') || '').trim().toLowerCase();
-    const rawHash = (window.location.hash || '').replace(/^#\/?/, '').trim().toLowerCase();
-    const hashValue = rawHash.includes('=') ? (new URLSearchParams(rawHash).get('auth') || new URLSearchParams(rawHash).get('user') || '') : rawHash;
-    const pathSegments = window.location.pathname
-      .split('/')
-      .map((s) => s.trim().toLowerCase())
-      .filter((s) => Boolean(s) && s !== 'index.html' && s !== 'api' && s !== 'health');
-    const pathSlug = pathSegments.length === 1 ? pathSegments[0] : '';
+    const rawQuery = (params.get('auth') || params.get('user') || '').trim().toLowerCase();
+    if (!rawQuery) return undefined;
 
-    const rawParam = rawQuery || hashValue || pathSlug;
-    if (!rawParam || BLOCKED_FAKE_EMAILS.has(rawParam)) return undefined;
+    const prioritized = roleParam
+      ? [...profiles.filter((p) => p.role === roleParam), ...profiles.filter((p) => p.role !== roleParam)]
+      : profiles;
 
-    const activeProfiles = profiles.filter((p) => !isBlockedProfile(p));
-    if (rawParam.includes('@')) {
-      return matchSchoolUserProfile(activeProfiles, rawParam);
-    }
-
-    const cleanRaw = rawParam.replace(/[^a-z0-9]/g, '');
-    const prioritizedProfiles = roleParam
-      ? [
-          ...activeProfiles.filter((p) => p.role === roleParam),
-          ...activeProfiles.filter((p) => p.role !== roleParam)
-        ]
-      : activeProfiles;
-
-    return prioritizedProfiles.find((p) => {
-      const emailLower = p.email.trim().toLowerCase();
-      const emailUser = emailLower.split('@')[0] || '';
-      const cleanEmailUser = emailUser.replace(/[^a-z0-9]/g, '');
-      const emailTokens = emailUser.split(/[._-]+/).filter(Boolean);
-      const nameTokens = p.name.trim().toLowerCase().split(/\s+/).filter(Boolean);
-      const cleanName = p.name.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
-
-      return (
-        emailUser === rawParam ||
-        cleanEmailUser === cleanRaw ||
-        emailTokens.includes(rawParam) ||
-        nameTokens.includes(rawParam) ||
-        cleanName === cleanRaw
-      );
-    });
+    return prioritized.find((p) => p.email.trim().toLowerCase() === rawQuery || p.role === rawQuery);
   } catch {}
   return undefined;
 };
 
 const buildAuthFromProfile = (profile: UserProfile): AuthenticatedUser => {
-  const domain = profile.email.split('@')[1] || 'isisleopoldo2dilorena.edu.it';
+  const domain = profile.email.split('@')[1] || 'istitutoscolastico.edu.it';
   return {
     email: profile.email,
     name: profile.name,
     role: profile.role,
     roleTitle: profile.roleTitle,
-    avatarBg: profile.avatarBg,
+    avatarBg: profile.avatarBg || 'bg-indigo-600',
     domain,
-    isSchoolDomain: SCHOOL_VALID_DOMAINS.includes(domain.toLowerCase()),
+    isSchoolDomain: domain.endsWith('.edu.it') || domain.endsWith('.istruzione.it'),
     loginTime: new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }),
     isEditor: Boolean(profile.isEditor),
     hasFullControl: Boolean(profile.hasFullControl),
     building: profile.building
   };
 };
-
-const PROTECTED_INTEGRATION_LOCAL_KEY = 'magazzino_protected_integrations';
 
 const isProtectedWarehouseIntegration = (item: InventoryItem | null | undefined): boolean => {
   if (!item || typeof item.id !== 'string') return false;
