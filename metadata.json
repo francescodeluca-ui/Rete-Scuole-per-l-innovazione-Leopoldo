@@ -1,0 +1,6 @@
+{
+  "name": "Magazzino Leopoldino",
+  "description": "Applicazione per la gestione del magazzino e acquisti dell'I.S.I.S. \"Leopoldo II di Lorena\": inventario beni, richieste d'integrazione multiple fino a 100 ordini, approvazioni DSGA, buoni d'ordine con CIG e firma RUP del Dirigente Scolastico Claudio Simoni.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

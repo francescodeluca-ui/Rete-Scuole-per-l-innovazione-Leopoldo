@@ -1,0 +1,51 @@
+// =========================================================================
+// FIRESTORE SECURITY RULES - DATABASE DI ATTERRAGGIO MAGAZZINO SCOLASTICO
+// I.S.I.S. "Leopoldo II di Lorena" - Grosseto
+// Copyright (c) 2026 - Connessione Multi-Ruolo in Tempo Reale
+// =========================================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Tabella Richieste di Reintegro (Magazziniere, Assistente Amm., DSGA, Dirigente)
+    match /richieste/{richiestaId} {
+      allow read, write: if true;
+    }
+
+    // Tabella Buoni d'Ordine di Acquisto con CIG
+    match /ordini/{ordineId} {
+      allow read, write: if true;
+    }
+
+    // Notifiche di Sistema tra i Ruoli
+    match /notifiche/{notificaId} {
+      allow read, write: if true;
+    }
+
+    // Inventario Beni e Giacenze
+    match /inventario/{articoloId} {
+      allow read, write: if true;
+    }
+
+    // Registro Movimenti di Carico / Scarico
+    match /movimenti/{movimentoId} {
+      allow read, write: if true;
+    }
+
+    // Tabella Profili Personale e Terzi Profilati
+    match /utenti/{userEmail} {
+      allow read, write: if true;
+    }
+
+    // Tabella Anagrafica Fornitori (salvata in memoria persistente)
+    match /fornitori/{fornitoreId} {
+      allow read, write: if true;
+    }
+
+    // Tabella Bilancio / Programma Annuale (persistente fino a nuova integrazione DSGA)
+    match /bilancio/{bilancioId} {
+      allow read, write: if true;
+    }
+  }
+}

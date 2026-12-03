@@ -1,0 +1,343 @@
+{
+  "entities": {
+    "Utente": {
+      "title": "Utente",
+      "description": "Profilo utente della scuola autenticato tramite Google Workspace",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Indirizzo email istituzionale Google Workspace dell'utente"
+        },
+        "nome": {
+          "type": "string",
+          "description": "Nome e cognome dell'operatore scolastico"
+        },
+        "ruolo": {
+          "type": "string",
+          "enum": ["MAGAZZINIERE", "ASSISTENTE_AMM", "DSGA", "DS"],
+          "description": "Ruolo applicativo istituzionale per la matrice dei permessi"
+        },
+        "plesso": {
+          "type": "string",
+          "description": "Sede scolastica di assegnazione"
+        }
+      },
+      "required": ["email", "nome", "ruolo"]
+    },
+    "Richiesta": {
+      "title": "Richiesta",
+      "description": "Richiesta di reintegro scorte e acquisto con flusso 8 stati",
+      "type": "object",
+      "properties": {
+        "codice_richiesta": {
+          "type": "string",
+          "description": "Identificativo progressivo (es. REQ-2026-001)"
+        },
+        "nome_articolo": {
+          "type": "string",
+          "description": "Descrizione del bene o materiale richiesto"
+        },
+        "categoria": {
+          "type": "string",
+          "description": "Categoria merceologica del materiale"
+        },
+        "quantita": {
+          "type": "number",
+          "description": "Quantita richiesta dal magazziniere"
+        },
+        "unita_misura": {
+          "type": "string",
+          "description": "Unità di misura (pz, risme, scatole, flaconi)"
+        },
+        "stato": {
+          "type": "string",
+          "enum": [
+            "BOZZA",
+            "INVIATA_DA_MAGAZZINO",
+            "VERIFICATA_ASS_AMM",
+            "APPROVATA_DSGA",
+            "IN_ORDINE",
+            "CONSEGNATA_IN_MAGAZZINO",
+            "CHIUSA",
+            "RESPINTA"
+          ],
+          "description": "Stato canonico del flusso di autorizzazione sequenziale"
+        },
+        "email_richiedente": {
+          "type": "string",
+          "format": "email",
+          "description": "Email Google Workspace del magazziniere richiedente (USEREMAIL())"
+        },
+        "costo_unitario_stimato": {
+          "type": "number",
+          "description": "Prezzo unitario imponibile quantificato dall'Assistente Amministrativo"
+        },
+        "aliquota_iva": {
+          "type": "number",
+          "description": "Percentuale IVA applicata"
+        },
+        "totale_iva_inclusa": {
+          "type": "number",
+          "description": "Totale spesa complessivo IVA inclusa"
+        },
+        "capitolo_bilancio": {
+          "type": "string",
+          "description": "Capitolo di spesa del Programma Annuale imputato dal DSGA"
+        },
+        "visto_dsga_data": {
+          "type": "string",
+          "description": "Data apposizione visto di regolarità contabile da parte del DSGA"
+        }
+      },
+      "required": ["codice_richiesta", "nome_articolo", "quantita", "stato", "email_richiedente"]
+    },
+    "Ordine": {
+      "title": "Ordine",
+      "description": "Buono d'ordine d'acquisto con codice CIG emesso al fornitore",
+      "type": "object",
+      "properties": {
+        "numero_ordine": {
+          "type": "string",
+          "description": "Numero ordine/anno (es. ORD-2026/042)"
+        },
+        "cig": {
+          "type": "string",
+          "description": "Codice Identificativo Gara (CIG) per tracciabilità"
+        },
+        "fornitore": {
+          "type": "string",
+          "description": "Ragione sociale del fornitore aggiudicatario"
+        },
+        "totale": {
+          "type": "number",
+          "description": "Importo totale dell'ordine IVA inclusa"
+        },
+        "stato_ordine": {
+          "type": "string",
+          "description": "Stato avanzamento dell'ordine"
+        },
+        "archived": {
+          "type": "boolean",
+          "description": "Indica se l'ordine inviato è stato archiviato nel fascicolo storico"
+        },
+        "archivedAt": {
+          "type": "string",
+          "description": "Data e ora di archiviazione dell'ordine"
+        },
+        "archivedBy": {
+          "type": "string",
+          "description": "Operatore (DS, DSGA o Ufficio Acquisti) che ha archiviato l'ordine"
+        }
+      },
+      "required": ["numero_ordine", "cig", "fornitore", "totale"]
+    },
+    "Fornitore": {
+      "title": "Fornitore",
+      "description": "Anagrafica fornitore accreditato salvata in memoria per ordini e preventivi",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Ragione sociale o denominazione del fornitore"
+        },
+        "piva": {
+          "type": "string",
+          "description": "Partita IVA o Codice Fiscale"
+        },
+        "email": {
+          "type": "string",
+          "description": "Email o PEC per invio ordini e preventivi"
+        },
+        "phone": {
+          "type": "string",
+          "description": "Recapito telefonico"
+        },
+        "address": {
+          "type": "string",
+          "description": "Indirizzo sede legale o operativa"
+        }
+      },
+      "required": ["name"]
+    },
+    "ArticoloInventario": {
+      "title": "ArticoloInventario",
+      "description": "Articolo reale caricato a magazzino tramite controllo bolla DDT o censimento",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "Codice articolo o numero d'ordine"
+        },
+        "name": {
+          "type": "string",
+          "description": "Nome o descrizione del bene"
+        },
+        "category": {
+          "type": "string",
+          "description": "Categoria merceologica"
+        },
+        "quantity": {
+          "type": "number",
+          "description": "Giacenza attuale disponibile"
+        },
+        "unit": {
+          "type": "string",
+          "description": "Unità di misura"
+        },
+        "building": {
+          "type": "string",
+          "description": "Plesso o magazzino di destinazione"
+        },
+        "warehouse": {
+          "type": "string",
+          "description": "Identificativo canonico del magazzino (es. cittadella, serra, cantina)"
+        },
+        "orderId": {
+          "type": "string",
+          "description": "ID ordine d'acquisto collegato"
+        },
+        "isWarehouseIntegration": {
+          "type": "boolean",
+          "description": "Indica se il bene è stato integrato manualmente in magazzino (protetto da cancellazione)"
+        },
+        "integratedBy": {
+          "type": "string",
+          "description": "Nome dell'operatore/magazziniere che ha salvato l'integrazione"
+        },
+        "integratedAt": {
+          "type": "string",
+          "description": "Data e ora ISO dell'integrazione in magazzino"
+        }
+      },
+      "required": ["code", "name", "quantity"]
+    },
+    "MovimentoMagazzino": {
+      "title": "MovimentoMagazzino",
+      "description": "Registro storico carichi, scarichi e rettifiche di magazzino",
+      "type": "object",
+      "properties": {
+        "itemId": {
+          "type": "string",
+          "description": "ID dell'articolo movimentato"
+        },
+        "itemCode": {
+          "type": "string",
+          "description": "Codice dell'articolo movimentato"
+        },
+        "itemName": {
+          "type": "string",
+          "description": "Nome del bene movimentato"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["carico", "scarico", "rettifica"],
+          "description": "Tipologia di movimento"
+        },
+        "quantity": {
+          "type": "number",
+          "description": "Quantità movimentata"
+        },
+        "unit": {
+          "type": "string",
+          "description": "Unità di misura del bene movimentato"
+        },
+        "date": {
+          "type": "string",
+          "description": "Data e ora della movimentazione"
+        },
+        "deliveryDate": {
+          "type": "string",
+          "description": "Data di consegna effettiva dei beni (YYYY-MM-DD)"
+        },
+        "operator": {
+          "type": "string",
+          "description": "Magazziniere/operatore che ha registrato il movimento"
+        },
+        "recipient": {
+          "type": "string",
+          "description": "Destinatario o dipendente assegnatario con eventuale sede/reparto"
+        },
+        "recipientName": {
+          "type": "string",
+          "description": "Nome e cognome del dipendente che ha preso in consegna i beni"
+        },
+        "reason": {
+          "type": "string",
+          "description": "Motivazione o causale dello scarico/movimento"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Note aggiuntive"
+        },
+        "warehouse": {
+          "type": "string",
+          "description": "Magazzino interessato"
+        }
+      },
+      "required": ["itemId", "itemName", "type", "quantity", "date"]
+    },
+    "Bilancio": {
+      "title": "Bilancio",
+      "description": "Budget generale e schede illustrative del Programma Annuale gestiti dal DSGA",
+      "type": "object",
+      "properties": {
+        "schoolYear": {
+          "type": "string",
+          "description": "Anno scolastico di riferimento"
+        },
+        "totalAllocated": {
+          "type": "number",
+          "description": "Totale stanziamento generale impostato dal DSGA"
+        },
+        "totalSpent": {
+          "type": "number",
+          "description": "Totale speso cumulato sugli ordini conclusi"
+        },
+        "totalCommitted": {
+          "type": "number",
+          "description": "Importi impegnati su ordini in corso"
+        },
+        "chapters": {
+          "type": "array",
+          "description": "Elenco delle schede illustrative del Programma Annuale con stanziato e speso",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "required": ["schoolYear", "totalAllocated", "totalSpent", "chapters"]
+    }
+  },
+  "firestore": {
+    "/utenti/{email}": {
+      "schema": "Utente",
+      "description": "Profili e ruoli autorizzati per Google Workspace OAuth"
+    },
+    "/richieste/{richiestaId}": {
+      "schema": "Richiesta",
+      "description": "Richieste d'acquisto gestite con Row-Level Access e 8 stati"
+    },
+    "/ordini/{ordineId}": {
+      "schema": "Ordine",
+      "description": "Buoni d'ordine d'acquisto con CIG"
+    },
+    "/fornitori/{fornitoreId}": {
+      "schema": "Fornitore",
+      "description": "Anagrafica persistente dei fornitori utilizzati dall'Ufficio Acquisti"
+    },
+    "/inventario/{articoloId}": {
+      "schema": "ArticoloInventario",
+      "description": "Giacenze reali condivise tra tutti i magazzinieri e uffici della scuola"
+    },
+    "/movimenti/{movimentoId}": {
+      "schema": "MovimentoMagazzino",
+      "description": "Registro storico condiviso dei carichi DDT e degli scarichi"
+    },
+    "/bilancio/{bilancioId}": {
+      "schema": "Bilancio",
+      "description": "Budget generale e singole voci del Programma Annuale con scarico automatico ordini"
+    }
+  }
+}
