@@ -4694,7 +4694,12 @@ const [schoolAdminModalOpen, setSchoolAdminModalOpen] = useState<boolean>(false)
         isOpen={deployGuideOpen}
         onClose={() => setDeployGuideOpen(false)}
       />
-
+<SchoolAdminModal
+  isOpen={schoolAdminModalOpen}
+  onClose={() => setSchoolAdminModalOpen(false)}
+  existingOperators={userProfiles}
+  onConfigUpdated={(_, updatedOperators) => setUserProfiles(updatedOperators)}
+/>
       <StockResetModal
         isOpen={stockResetModalOpen}
         onClose={() => setStockResetModalOpen(false)}
