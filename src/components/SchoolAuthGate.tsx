@@ -473,7 +473,7 @@ export const SchoolAuthGate: React.FC<SchoolAuthGateProps> = ({
                   <div>
                     <label className="block text-[11px] font-bold text-slate-700 mb-1">Email PEO Istituto</label>
                     <input
-                      type="email"
+                      type="text"
                       value={schoolPeo}
                       onChange={(e) => setSchoolPeo(e.target.value)}
                       placeholder="codice@istruzione.it"
@@ -484,7 +484,7 @@ export const SchoolAuthGate: React.FC<SchoolAuthGateProps> = ({
                   <div>
                     <label className="block text-[11px] font-bold text-slate-700 mb-1">Email PEC Istituto</label>
                     <input
-                      type="email"
+                      type="text"
                       value={schoolPec}
                       onChange={(e) => setSchoolPec(e.target.value)}
                       placeholder="codice@pec.istruzione.it"
@@ -520,7 +520,7 @@ export const SchoolAuthGate: React.FC<SchoolAuthGateProps> = ({
                   <div>
                     <label className="block text-[11px] font-bold text-slate-700 mb-1">Email Amministratore *</label>
                     <input
-                      type="email"
+                      type="text"
                       value={adminEmail}
                       onChange={(e) => setAdminEmail(e.target.value)}
                       placeholder="admin@scuola.edu.it"
