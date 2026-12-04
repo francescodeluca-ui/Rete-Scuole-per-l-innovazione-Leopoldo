@@ -788,7 +788,7 @@ export const SchoolAdminModal: React.FC<SchoolAdminModalProps> = ({
                     onChange={(e) =>
                       setEmailJsConfig({ ...emailJsConfig, publicKey: e.target.value })
                     }
-                    placeholder="es. AbCdEfGhIjKlMnOp"
+                    placeholder="es. zhZ1lEvavYVpTjG4T"
                     className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono"
                   />
                 </div>
@@ -904,3 +904,5 @@ export const SchoolAdminModal: React.FC<SchoolAdminModalProps> = ({
 };
 
 export default SchoolAdminModal;
+
+          
