@@ -334,6 +334,7 @@ localStorage.removeItem('magazzino_auth_user');
 
   const [deployGuideOpen, setDeployGuideOpen] = useState<boolean>(false);
 const [schoolAdminModalOpen, setSchoolAdminModalOpen] = useState<boolean>(false);
+  const [userManualModalOpen, setUserManualModalOpen] = useState<boolean>(false);
   // Ruolo corrente (allineato con sessione autenticata, URL ?role=..., o fallback)
   const [currentRole, setCurrentRole] = useState<UserRole>(() => {
     if (authenticatedUser?.role) {
