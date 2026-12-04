@@ -295,21 +295,21 @@ export default function App() {
             }
           }
 
-          const matched = matchSchoolUserProfile(mergedProfiles, parsed.email, parsed.name);
-          if (matched && !isBlockedProfile(matched)) {
-            return {
-              ...parsed,
-              email: matched.email,
-              role: matched.role,
-              name: matched.name,
-              roleTitle: matched.roleTitle,
-              isEditor: matched.isEditor,
-              hasFullControl: matched.hasFullControl,
-              avatarBg: matched.avatarBg,
-              building: matched.building
-            };
-          }
-          localStorage.removeItem('magazzino_auth_user');
+         const matched = matchSchoolUserProfile(mergedProfiles, parsed.email);
+if (matched) {
+  return {
+    ...parsed,
+    email: matched.email,
+    role: matched.role,
+    name: matched.name,
+    roleTitle: matched.roleTitle,
+    isEditor: matched.isEditor,
+    hasFullControl: matched.hasFullControl,
+    avatarBg: matched.avatarBg,
+    building: matched.building
+  };
+}
+localStorage.removeItem('magazzino_auth_user');
           return null;
         }
       } catch (e) {
