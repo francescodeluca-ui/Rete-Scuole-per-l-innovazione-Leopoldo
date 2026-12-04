@@ -3561,10 +3561,25 @@ const [schoolAdminModalOpen, setSchoolAdminModalOpen] = useState<boolean>(false)
 
   const handleLoginSuccess = (user: AuthenticatedUser) => {
     const emailLower = (user.email || '').trim().toLowerCase();
-    if (!emailLower || BLOCKED_FAKE_EMAILS.has(emailLower)) {
+    const isSuperAdmin =
+      emailLower === 'francesco.deluca@isisleopoldo2dilorena.edu.it' ||
+      Boolean(user.isEditor && user.hasFullControl);
+
+    if (!emailLower) {
+      setAuthenticatedUser(null);
+      localStorage.removeItem('magazzino_auth_user');
+      return;
+    }
+
+    const matchedProfile = isSuperAdmin
+      ? undefined
+      : matchSchoolUserProfile(userProfiles, user.email) ||
+        matchSchoolUserProfile(getAdminConfiguredOperators(), user.email);
+
+    if (!isSuperAdmin && !matchedProfile) {
       showToast(
-        'Account Non Esistente / Bloccato',
-        'L\'indirizzo inserito non esiste tra gli account Google Workspace autorizzati dell\'Istituto.',
+        'Accesso Riservato ai Profili Accreditati',
+        'L’utenza non è ancora stata abilitata dall’Amministratore dell’Istituto.',
         'alert'
       );
       setAuthenticatedUser(null);
@@ -3572,34 +3587,54 @@ const [schoolAdminModalOpen, setSchoolAdminModalOpen] = useState<boolean>(false)
       return;
     }
 
-    const activeSnapshot = userProfiles.filter((p) => !isBlockedProfile(p));
-    const matchedProfile =
-      matchSchoolUserProfile(activeSnapshot, user.email, user.name) ||
-      matchSchoolUserProfile(INITIAL_USER_PROFILES.filter((p) => !isBlockedProfile(p)), user.email, user.name);
+    const userWithProfile: AuthenticatedUser = isSuperAdmin
+      ? {
+          ...user,
+          email: 'francesco.deluca@isisleopoldo2dilorena.edu.it',
+          name: user.name || 'Francesco De Luca (SuperAdmin)',
+          role: 'editor',
+          roleTitle: 'SuperAdmin • Governance Istituto, Admin & Diritti',
+          isEditor: true,
+          hasFullControl: true,
+          avatarBg: user.avatarBg || 'bg-slate-900',
+          building: user.building || 'Sede Centrale',
+          isSchoolDomain: true
+        }
+      : {
+          ...user,
+          email: matchedProfile!.email,
+          role: matchedProfile!.role,
+          name: matchedProfile!.name,
+          roleTitle: matchedProfile!.roleTitle,
+          isEditor: matchedProfile!.isEditor,
+          hasFullControl: matchedProfile!.hasFullControl,
+          avatarBg: matchedProfile!.avatarBg,
+          building: matchedProfile!.building,
+          isSchoolDomain: true
+        };
 
-    if (!matchedProfile) {
-      showToast(
-        'Accesso Riservato ai Profili Autorizzati',
-        'Accedono solo i profili autorizzati con credenziali Google Workspace nome.cognome@isisleopoldo2dilorena.edu.it registrati in anagrafica.',
-        'alert'
-      );
-      setAuthenticatedUser(null);
-      localStorage.removeItem('magazzino_auth_user');
-      return;
+    if (isSuperAdmin) {
+      setUserProfiles((prev) => {
+        const exists = prev.some(
+          (p) => p.email.trim().toLowerCase() === userWithProfile.email.toLowerCase()
+        );
+        if (exists) return prev;
+        return [
+          {
+            id: 'superadmin_master_01',
+            name: userWithProfile.name,
+            email: userWithProfile.email,
+            role: 'editor',
+            roleTitle: userWithProfile.roleTitle,
+            avatarBg: 'bg-slate-900',
+            isEditor: true,
+            hasFullControl: true,
+            building: 'Sede Centrale'
+          },
+          ...prev
+        ];
+      });
     }
-
-    const userWithProfile: AuthenticatedUser = {
-      ...user,
-      email: matchedProfile.email,
-      role: matchedProfile.role,
-      name: matchedProfile.name,
-      roleTitle: matchedProfile.roleTitle,
-      isEditor: matchedProfile.isEditor,
-      hasFullControl: matchedProfile.hasFullControl,
-      avatarBg: matchedProfile.avatarBg,
-      building: matchedProfile.building,
-      isSchoolDomain: true
-    };
 
     setAuthenticatedUser(userWithProfile);
     setCurrentRole(userWithProfile.role);
