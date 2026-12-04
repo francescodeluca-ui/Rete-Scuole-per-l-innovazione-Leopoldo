@@ -4300,6 +4300,33 @@ const [schoolAdminModalOpen, setSchoolAdminModalOpen] = useState<boolean>(false)
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans selection:bg-blue-600 selection:text-white">
       {/* Navigation & Header */}
+      <div className="bg-slate-900 text-white px-4 py-1.5 text-xs flex items-center justify-between border-b border-slate-800">
+  <div className="flex items-center space-x-2">
+    <span className="font-semibold text-slate-300">
+      {authenticatedUser?.isEditor
+        ? 'Pannello Amministratore Istituto'
+        : `Sessione attiva: ${authenticatedUser?.name || ''} (${authenticatedUser?.roleTitle || currentRole})`}
+    </span>
+  </div>
+  <div className="flex items-center space-x-2">
+    <button
+      type="button"
+      onClick={() => setUserManualModalOpen(true)}
+      className="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold cursor-pointer"
+    >
+      📖 Manuale d&apos;Uso
+    </button>
+    {authenticatedUser?.isEditor && (
+      <button
+        type="button"
+        onClick={() => setSchoolAdminModalOpen(true)}
+        className="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold cursor-pointer"
+      >
+        Configura Scuola &amp; Gestisci Accessi
+      </button>
+    )}
+  </div>
+</div>
       <Navbar
         currentRole={currentRole}
         onRoleChange={handleRoleChange}
