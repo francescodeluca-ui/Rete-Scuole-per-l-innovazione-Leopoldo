@@ -3650,21 +3650,7 @@ const [schoolAdminModalOpen, setSchoolAdminModalOpen] = useState<boolean>(false)
       localStorage.removeItem('magazzino_dirigenza_name');
     }
   };
-    const matchedProfile = isSuperAdmin
-      ? undefined
-      : matchSchoolUserProfile(userProfiles, user.email) ||
-        matchSchoolUserProfile(getAdminConfiguredOperators(), user.email);
-
-    if (!isSuperAdmin && !matchedProfile) {
-      showToast(
-        'Accesso Riservato ai Profili Accreditati',
-        'L’utenza non è ancora stata abilitata dall’Amministratore dell’Istituto.',
-        'alert'
-      );
-      setAuthenticatedUser(null);
-      localStorage.removeItem('magazzino_auth_user');
-      return;
-    }
+  
 
     const userWithProfile: AuthenticatedUser = isSuperAdmin
       ? {
