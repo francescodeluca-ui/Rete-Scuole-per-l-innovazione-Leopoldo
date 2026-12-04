@@ -396,7 +396,7 @@ export const SchoolAuthGate: React.FC<SchoolAuthGateProps> = ({
 
           {isAdminSetupMode ? (
             /* FORM PRIMA CONFIGURAZIONE AMMINISTRATORE */
-            <form onSubmit={handleAdminSetupSubmit} className="space-y-4">
+            <form onSubmit={handleAdminSetupSubmit} noValidate className="space-y-4">
               <div className="bg-indigo-50/70 border border-indigo-200 rounded-xl p-4 space-y-3">
                 <div className="text-xs font-bold text-indigo-950 flex items-center space-x-1.5">
                   <Building2 className="w-4 h-4 text-indigo-600" />
