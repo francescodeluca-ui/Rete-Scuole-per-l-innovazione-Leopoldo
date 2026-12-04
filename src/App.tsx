@@ -29,7 +29,18 @@ import {
   INITIAL_SUPPLIERS
 } from './data/mockData';
 import { classifyWarehouse, WAREHOUSES } from './utils/warehouseClassifier';
-
+{authenticatedUser?.isEditor && (
+  <div className="bg-indigo-950 text-white px-4 py-1.5 text-xs flex items-center justify-between">
+    <span>Amministratore Istituto • Gestione Dati Scuola &amp; Diritti Operatori</span>
+    <button
+      type="button"
+      onClick={() => setSchoolAdminModalOpen(true)}
+      className="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 font-bold cursor-pointer"
+    >
+      Configura Scuola &amp; Gestisci Accessi
+    </button>
+  </div>
+)}
 import { Navbar } from './components/Navbar';
 import { InventoryTracker } from './components/InventoryTracker';
 import { StockMovementModal } from './components/StockMovementModal';
