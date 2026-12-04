@@ -77,8 +77,9 @@ export const SchoolAuthGate: React.FC<SchoolAuthGateProps> = ({
   });
 
   // Se non esiste ancora alcuna configurazione, attiva automaticamente la modalità Setup Amministratore
-  const [isAdminSetupMode, setIsAdminSetupMode] = useState<boolean>(() => !schoolConfig);
-
+  const [isAdminSetupMode, setIsAdminSetupMode] = useState<boolean>(
+  () => !schoolConfig && registeredProfiles.length === 0
+);
   // Campi form Setup Amministratore
   const [adminName, setAdminName] = useState('');
   const [adminEmail, setAdminEmail] = useState('');
