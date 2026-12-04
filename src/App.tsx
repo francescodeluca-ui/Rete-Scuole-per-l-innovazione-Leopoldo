@@ -3700,13 +3700,11 @@ const [schoolAdminModalOpen, setSchoolAdminModalOpen] = useState<boolean>(false)
         ];
       });
     }
-
-    setAuthenticatedUser(userWithProfile);
+setAuthenticatedUser(userWithProfile);
     setCurrentRole(userWithProfile.role);
     localStorage.setItem('magazzino_auth_user', JSON.stringify(userWithProfile));
     localStorage.setItem('magazzino_current_role', userWithProfile.role);
 
-    // Salva o resetta lo stato di autorizzazione dirigenza per abilitazione switch
     if (userWithProfile.role === 'ds' || userWithProfile.role === 'dsga') {
       localStorage.setItem('magazzino_dirigenza_session', userWithProfile.role);
       localStorage.setItem('magazzino_dirigenza_email', userWithProfile.email);
@@ -3717,7 +3715,6 @@ const [schoolAdminModalOpen, setSchoolAdminModalOpen] = useState<boolean>(false)
       localStorage.removeItem('magazzino_dirigenza_name');
     }
 
-    // Se accede un operatore, ricarica subito richieste, inventario, ordini e movimenti dal database cloud in tempo reale
     const refreshAllRemoteOnLogin = () => {
       fetchSharedRequests().then(sharedReqs => {
         if (sharedReqs && Array.isArray(sharedReqs)) {
@@ -3768,9 +3765,10 @@ const [schoolAdminModalOpen, setSchoolAdminModalOpen] = useState<boolean>(false)
       setActiveTab('approvazioni');
       localStorage.setItem('magazzino_active_tab', 'approvazioni');
       refreshAllRemoteOnLogin();
+    } else if (isSuperAdmin) {
+      refreshAllRemoteOnLogin();
     }
 
-    // Check if user has temporary password that requires change
     if (matchedProfile?.isTemporaryPassword) {
       setIsForcedTemporaryPassword(true);
       setChangePasswordModalOpen(true);
@@ -3782,7 +3780,7 @@ const [schoolAdminModalOpen, setSchoolAdminModalOpen] = useState<boolean>(false)
     } else {
       showToast(
         'Accesso Istituzionale Effettuato',
-        `Benvenuto/a ${user.name} (${user.email}). Sessione collegata al dominio scolastico.`,
+        `Benvenuto/a ${userWithProfile.name} (${userWithProfile.email}). Sessione collegata al dominio scolastico.`,
         'success'
       );
     }
