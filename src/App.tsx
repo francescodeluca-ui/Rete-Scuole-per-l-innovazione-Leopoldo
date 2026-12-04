@@ -3573,6 +3573,85 @@ const [schoolAdminModalOpen, setSchoolAdminModalOpen] = useState<boolean>(false)
 
     const matchedProfile = isSuperAdmin
       ? undefined
+      : userProfiles.find((p) => p.email.trim().toLowerCase() === emailLower);
+
+    if (!isSuperAdmin && !matchedProfile) {
+      showToast(
+        'Accesso Riservato ai Profili Accreditati',
+        'L’utenza non è ancora stata abilitata dall’Amministratore dell’Istituto.',
+        'alert'
+      );
+      setAuthenticatedUser(null);
+      localStorage.removeItem('magazzino_auth_user');
+      return;
+    }
+
+    const userWithProfile: AuthenticatedUser = isSuperAdmin
+      ? {
+          ...user,
+          email: 'francesco.deluca@isisleopoldo2dilorena.edu.it',
+          name: user.name || 'Francesco De Luca (SuperAdmin)',
+          role: 'editor',
+          roleTitle: 'SuperAdmin • Governance Istituto, Admin & Diritti',
+          isEditor: true,
+          hasFullControl: true,
+          avatarBg: user.avatarBg || 'bg-slate-900',
+          building: user.building || 'Sede Centrale',
+          isSchoolDomain: true
+        }
+      : {
+          ...user,
+          email: matchedProfile!.email,
+          role: matchedProfile!.role,
+          name: matchedProfile!.name,
+          roleTitle: matchedProfile!.roleTitle,
+          isEditor: matchedProfile!.isEditor,
+          hasFullControl: matchedProfile!.hasFullControl,
+          avatarBg: matchedProfile!.avatarBg,
+          building: matchedProfile!.building,
+          isSchoolDomain: true
+        };
+
+    if (isSuperAdmin) {
+      setUserProfiles((prev) => {
+        const exists = prev.some(
+          (p) => p.email.trim().toLowerCase() === userWithProfile.email.toLowerCase()
+        );
+        if (exists) return prev;
+        return [
+          {
+            id: 'superadmin_master_01',
+            name: userWithProfile.name,
+            email: userWithProfile.email,
+            role: 'editor',
+            roleTitle: userWithProfile.roleTitle,
+            avatarBg: 'bg-slate-900',
+            isEditor: true,
+            hasFullControl: true,
+            building: 'Sede Centrale'
+          },
+          ...prev
+        ];
+      });
+    }
+
+    setAuthenticatedUser(userWithProfile);
+    setCurrentRole(userWithProfile.role);
+    localStorage.setItem('magazzino_auth_user', JSON.stringify(userWithProfile));
+    localStorage.setItem('magazzino_current_role', userWithProfile.role);
+
+    if (userWithProfile.role === 'ds' || userWithProfile.role === 'dsga') {
+      localStorage.setItem('magazzino_dirigenza_session', userWithProfile.role);
+      localStorage.setItem('magazzino_dirigenza_email', userWithProfile.email);
+      localStorage.setItem('magazzino_dirigenza_name', userWithProfile.name);
+    } else {
+      localStorage.removeItem('magazzino_dirigenza_session');
+      localStorage.removeItem('magazzino_dirigenza_email');
+      localStorage.removeItem('magazzino_dirigenza_name');
+    }
+  };
+    const matchedProfile = isSuperAdmin
+      ? undefined
       : matchSchoolUserProfile(userProfiles, user.email) ||
         matchSchoolUserProfile(getAdminConfiguredOperators(), user.email);
 
