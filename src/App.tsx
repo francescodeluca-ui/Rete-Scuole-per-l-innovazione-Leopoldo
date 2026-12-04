@@ -1060,46 +1060,21 @@ const [schoolAdminModalOpen, setSchoolAdminModalOpen] = useState<boolean>(false)
       }
     });
 
-    // 4b. Iscrizione in tempo reale ai profili utente su Firestore (utenti) con rimozione indirizzi non esistenti
-    deleteLandingUser('acquisti@isisleopoldo2dilorena.edu.it').catch(() => {});
-    let hasSeededCanonicalUsers = false;
+   // 4b. Sincronizzazione in tempo reale degli operatori abilitati dall'Amministratore
     const unsubscribeUsers = subscribeToLandingUsers((remoteUsers) => {
+      const localOps = getAdminConfiguredOperators();
+      const mergedMap = new Map<string, UserProfile>();
+      localOps.forEach((op) => mergedMap.set(op.email.trim().toLowerCase(), op));
       if (Array.isArray(remoteUsers)) {
         remoteUsers.forEach((ru) => {
-          if (isBlockedProfile(ru)) {
-            deleteLandingUser(ru.email).catch(() => {});
+          if (ru?.email) {
+            mergedMap.set(ru.email.trim().toLowerCase(), ru);
           }
         });
-
-        if (!hasSeededCanonicalUsers) {
-          hasSeededCanonicalUsers = true;
-          const remoteEmails = new Set(remoteUsers.map((ru) => (ru.email || '').trim().toLowerCase()));
-          INITIAL_USER_PROFILES.filter((p) => !isBlockedProfile(p)).forEach((init) => {
-            const em = init.email.trim().toLowerCase();
-            if (!remoteEmails.has(em)) {
-              saveLandingUser(init).catch(() => {});
-            }
-          });
-        }
-
-        if (remoteUsers.length > 0) {
-          setUserProfiles(prev => {
-            const mergedMap = new Map<string, UserProfile>();
-            prev.filter(p => !isBlockedProfile(p)).forEach(p => mergedMap.set(p.id || p.email.trim().toLowerCase(), p));
-            remoteUsers.forEach(ru => {
-              if (isBlockedProfile(ru)) return;
-              const key = ru.email.trim().toLowerCase();
-              const isCanonical = INITIAL_USER_PROFILES.some(
-                init => init.id === ru.id || init.email.trim().toLowerCase() === key
-              );
-              if (!isCanonical || Boolean(ru._editedAt)) {
-                mergedMap.set(ru.id || key, ru);
-              }
-            });
-            return Array.from(mergedMap.values());
-          });
-        }
       }
+      const mergedList = Array.from(mergedMap.values());
+      setUserProfiles(mergedList);
+      localStorage.setItem(SCHOOL_OPERATORS_STORAGE_KEY, JSON.stringify(mergedList));
     });
 
     // 4c. Iscrizione in tempo reale all'anagrafica fornitori su Firestore (fornitori)
