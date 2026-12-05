@@ -648,10 +648,10 @@ export const SchoolAdminModal: React.FC<SchoolAdminModalProps> = ({
                 </h3>
 
                 <div className="divide-y divide-slate-200 border border-slate-200 rounded-2xl overflow-hidden bg-white">
-                  {profiles.map((op) => {
+                 {(profiles || []).filter(Boolean).map((op) => {
                     const isMaster =
-                      op.email.trim().toLowerCase() === SUPERADMIN_EMAIL.toLowerCase();
-                    const isSending = sendingEmailFor === op.email;
+                      (op?.email || '').trim().toLowerCase() === SUPERADMIN_EMAIL.toLowerCase();
+                    const isSending = sendingEmailFor === op?.email;
                     return (
                       <div
                         key={op.id || op.email}
