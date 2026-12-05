@@ -393,10 +393,7 @@ export const SchoolAdminModal: React.FC<SchoolAdminModalProps> = ({
     } catch {}
 
     onProfilesUpdated(updated);
-    if (onShowToast) {
-      onShowToast('Accesso Revocato', `L'utenza ${op.email} è stata disabilitata.`, 'info');
-    }
-  };
+   
     if (onShowToast) {
       onShowToast('Accesso Revocato', `L'utenza ${op.email} è stata disabilitata.`, 'info');
     }
