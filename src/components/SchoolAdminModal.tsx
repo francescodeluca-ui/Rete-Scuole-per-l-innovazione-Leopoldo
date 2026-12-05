@@ -467,7 +467,7 @@ export const SchoolAdminModal: React.FC<SchoolAdminModalProps> = ({
             }`}
           >
             <Users className="w-4 h-4" />
-            <span>Utenti &amp; Invio Credenziali ({profiles.length})</span>
+            <span>Utenti &amp; Invio Credenziali ({(profiles || []).length})</span>
           </button>
 
           <button
