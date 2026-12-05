@@ -345,9 +345,9 @@ export const SchoolAdminModal: React.FC<SchoolAdminModalProps> = ({
         console.error('Errore salvataggio operatore Firestore:', err)
       );
     } catch {}
-
-    onProfilesUpdated(updatedProfiles);
-
+if (typeof onProfilesUpdated === 'function') {
+      onProfilesUpdated(updatedProfiles);
+    }
     if (onShowToast) {
       onShowToast(
         'Operatore Accreditato',
