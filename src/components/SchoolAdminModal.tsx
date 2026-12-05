@@ -392,8 +392,9 @@ if (typeof onProfilesUpdated === 'function') {
       }
     } catch {}
 
-    onProfilesUpdated(updated);
-   
+if (typeof onProfilesUpdated === 'function') {
+      onProfilesUpdated(updated);
+    }   
     if (onShowToast) {
       onShowToast('Accesso Revocato', `L'utenza ${op.email} è stata disabilitata.`, 'info');
     }
