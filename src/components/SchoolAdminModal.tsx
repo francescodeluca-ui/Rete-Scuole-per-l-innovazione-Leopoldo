@@ -158,7 +158,7 @@ export const SchoolAdminModal: React.FC<SchoolAdminModalProps> = ({
 
   const canManageAdmins =
     isSuperAdmin ||
-    currentUserEmail.trim().toLowerCase() === SUPERADMIN_EMAIL.toLowerCase();
+    (currentUserEmail || '').trim().toLowerCase() === SUPERADMIN_EMAIL.toLowerCase();
 
  const isEmailJsConfigured = Boolean(
   (emailJsConfig?.serviceId || '').trim() &&
