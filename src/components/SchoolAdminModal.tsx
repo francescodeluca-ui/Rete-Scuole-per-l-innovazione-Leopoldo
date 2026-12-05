@@ -336,7 +336,7 @@ export const SchoolAdminModal: React.FC<SchoolAdminModalProps> = ({
     };
 
     const updatedProfiles = [
-      ...profiles.filter((p) => p.email.trim().toLowerCase() !== cleanEmail),
+      ...(profiles || []).filter((p) => (p?.email || '').trim().toLowerCase() !== cleanEmail),
       newOperator
     ];
 
@@ -367,7 +367,8 @@ export const SchoolAdminModal: React.FC<SchoolAdminModalProps> = ({
   };
 
   const handleDeleteOperator = (op: UserProfile) => {
-    if (op.email.trim().toLowerCase() === SUPERADMIN_EMAIL.toLowerCase()) {
+    const targetEmail = (op?.email || '').trim().toLowerCase();
+    if (targetEmail === SUPERADMIN_EMAIL.toLowerCase()) {
       if (onShowToast) {
         onShowToast('Operazione non consentita', 'Il profilo SuperAdmin non può essere rimosso.', 'alert');
       }
@@ -381,8 +382,8 @@ export const SchoolAdminModal: React.FC<SchoolAdminModalProps> = ({
       return;
     }
 
-    const updated = profiles.filter(
-      (p) => p.email.trim().toLowerCase() !== op.email.trim().toLowerCase()
+    const updated = (profiles || []).filter(
+      (p) => (p?.email || '').trim().toLowerCase() !== targetEmail
     );
 
     try {
@@ -393,6 +394,10 @@ export const SchoolAdminModal: React.FC<SchoolAdminModalProps> = ({
     } catch {}
 
     onProfilesUpdated(updated);
+    if (onShowToast) {
+      onShowToast('Accesso Revocato', `L'utenza ${op.email} è stata disabilitata.`, 'info');
+    }
+  };
     if (onShowToast) {
       onShowToast('Accesso Revocato', `L'utenza ${op.email} è stata disabilitata.`, 'info');
     }
