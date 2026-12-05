@@ -160,11 +160,11 @@ export const SchoolAdminModal: React.FC<SchoolAdminModalProps> = ({
     isSuperAdmin ||
     currentUserEmail.trim().toLowerCase() === SUPERADMIN_EMAIL.toLowerCase();
 
-  const isEmailJsConfigured = Boolean(
-    emailJsConfig.serviceId.trim() &&
-      emailJsConfig.templateId.trim() &&
-      emailJsConfig.publicKey.trim()
-  );
+ const isEmailJsConfigured = Boolean(
+  (emailJsConfig?.serviceId || '').trim() &&
+    (emailJsConfig?.templateId || '').trim() &&
+    (emailJsConfig?.publicKey || '').trim()
+);
 
   useEffect(() => {
     if (isOpen && !password) {
