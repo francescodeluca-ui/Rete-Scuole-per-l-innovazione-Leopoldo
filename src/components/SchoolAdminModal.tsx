@@ -643,7 +643,7 @@ export const SchoolAdminModal: React.FC<SchoolAdminModalProps> = ({
               {/* ELENCO OPERATORI ACCREDITATI */}
               <div className="space-y-3">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Utenti Accreditati nell&apos;Istituto ({profiles.length})
+                  Utenti Accreditati nell&apos;Istituto ({(profiles || []).length})
                 </h3>
 
                 <div className="divide-y divide-slate-200 border border-slate-200 rounded-2xl overflow-hidden bg-white">
