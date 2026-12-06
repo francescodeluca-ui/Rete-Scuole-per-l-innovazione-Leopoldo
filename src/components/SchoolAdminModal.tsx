@@ -129,18 +129,71 @@ export const SchoolAdminModal: React.FC<SchoolAdminModalProps> = ({
   });
 
   useEffect(() => {
-    if (Array.isArray(profiles) && profiles.length > 0) {
-      setLocalProfiles(profiles);
-      return;
-    }
-    try {
-      const saved = localStorage.getItem(SCHOOL_OPERATORS_STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) setLocalProfiles(parsed);
+    if (!isOpen) return;
+
+    let cancelled = false;
+
+    const loadAllProfiles = async () => {
+      // 1. Legge da props e localStorage
+      let localList: UserProfile[] = [];
+      if (Array.isArray(profiles) && profiles.length > 0) {
+        localList = [...profiles];
       }
-    } catch {}
-  }, [profiles, isOpen]);
+      try {
+        const saved = localStorage.getItem(SCHOOL_OPERATORS_STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            parsed.forEach((item: UserProfile) => {
+              const mail = (item?.email || '').trim().toLowerCase();
+              if (mail && !localList.some((x) => (x?.email || '').trim().toLowerCase() === mail)) {
+                localList.push(item);
+              }
+            });
+          }
+        }
+      } catch {}
+
+      if (!cancelled && localList.length > 0) {
+        setLocalProfiles(localList);
+      }
+
+      // 2. Recupera gli ultimi profili salvati su Firestore ('utenti') e li unisce
+      try {
+        const snap = await getDocs(collection(db, 'utenti'));
+        const firestoreUsers = snap.docs.map((d) => d.data() as UserProfile);
+
+        if (firestoreUsers.length > 0) {
+          const mergedMap = new Map<string, UserProfile>();
+          [...localList, ...firestoreUsers].forEach((u) => {
+            const mail = (u?.email || '').trim().toLowerCase();
+            if (mail) {
+              mergedMap.set(mail, u);
+            }
+          });
+
+          const mergedList = Array.from(mergedMap.values());
+          if (!cancelled) {
+            setLocalProfiles(mergedList);
+            try {
+              localStorage.setItem(SCHOOL_OPERATORS_STORAGE_KEY, JSON.stringify(mergedList));
+            } catch {}
+            if (typeof onProfilesUpdated === 'function') {
+              onProfilesUpdated(mergedList);
+            }
+          }
+        }
+      } catch (err) {
+        console.warn('Impossibile sincronizzare utenti da Firestore:', err);
+      }
+    };
+
+    loadAllProfiles();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen]);
 
   // Configurazione Istituto
   const [schoolConfig, setSchoolConfig] = useState<SchoolInstitutionConfig>(() => {
