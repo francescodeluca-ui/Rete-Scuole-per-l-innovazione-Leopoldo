@@ -431,6 +431,7 @@ export const SchoolAdminModal: React.FC<SchoolAdminModalProps> = ({
       onShowToast('Accesso Revocato', `L'utenza ${op.email} è stata disabilitata.`, 'info');
     }
   };
+  const handleSaveSchoolConfig = (e: React.FormEvent) => {
     e.preventDefault();
     try {
       localStorage.setItem(SCHOOL_CONFIG_STORAGE_KEY, JSON.stringify(schoolConfig));
