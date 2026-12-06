@@ -114,6 +114,33 @@ export const SchoolAdminModal: React.FC<SchoolAdminModalProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<'operators' | 'school' | 'email_settings'>('operators');
 
+  // Stato locale sincronizzato con prop profiles e localStorage
+  const [localProfiles, setLocalProfiles] = useState<UserProfile[]>(() => {
+    if (Array.isArray(profiles) && profiles.length > 0) return profiles;
+    try {
+      const saved = localStorage.getItem(SCHOOL_OPERATORS_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {}
+    return [];
+  });
+
+  useEffect(() => {
+    if (Array.isArray(profiles) && profiles.length > 0) {
+      setLocalProfiles(profiles);
+      return;
+    }
+    try {
+      const saved = localStorage.getItem(SCHOOL_OPERATORS_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) setLocalProfiles(parsed);
+      }
+    } catch {}
+  }, [profiles, isOpen]);
+
   // Configurazione Istituto
   const [schoolConfig, setSchoolConfig] = useState<SchoolInstitutionConfig>(() => {
     try {
