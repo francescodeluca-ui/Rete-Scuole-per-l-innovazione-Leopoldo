@@ -372,9 +372,12 @@ export const SchoolAdminModal: React.FC<SchoolAdminModalProps> = ({
         console.error('Errore salvataggio operatore Firestore:', err)
       );
     } catch {}
-if (typeof onProfilesUpdated === 'function') {
+
+    setLocalProfiles(updatedProfiles);
+    if (typeof onProfilesUpdated === 'function') {
       onProfilesUpdated(updatedProfiles);
     }
+
     if (onShowToast) {
       onShowToast(
         'Operatore Accreditato',
@@ -408,11 +411,11 @@ if (typeof onProfilesUpdated === 'function') {
       return;
     }
 
-    const updated = (profiles || []).filter(
+    const updated = localProfiles.filter(
       (p) => (p?.email || '').trim().toLowerCase() !== targetEmail
     );
 
-   try {
+    try {
       localStorage.setItem(SCHOOL_OPERATORS_STORAGE_KEY, JSON.stringify(updated));
       if (op.id) {
         deleteLandingUser(op.id).catch(() => {});
@@ -424,15 +427,10 @@ if (typeof onProfilesUpdated === 'function') {
       onProfilesUpdated(updated);
     }
 
-if (typeof onProfilesUpdated === 'function') {
-      onProfilesUpdated(updated);
-    }   
     if (onShowToast) {
       onShowToast('Accesso Revocato', `L'utenza ${op.email} è stata disabilitata.`, 'info');
     }
   };
-
-  const handleSaveSchoolConfig = (e: React.FormEvent) => {
     e.preventDefault();
     try {
       localStorage.setItem(SCHOOL_CONFIG_STORAGE_KEY, JSON.stringify(schoolConfig));
