@@ -362,7 +362,7 @@ export const SchoolAdminModal: React.FC<SchoolAdminModalProps> = ({
     };
 
     const updatedProfiles = [
-      ...(profiles || []).filter((p) => (p?.email || '').trim().toLowerCase() !== cleanEmail),
+      ...localProfiles.filter((p) => (p?.email || '').trim().toLowerCase() !== cleanEmail),
       newOperator
     ];
 
