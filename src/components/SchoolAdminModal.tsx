@@ -412,16 +412,16 @@ if (typeof onProfilesUpdated === 'function') {
       (p) => (p?.email || '').trim().toLowerCase() !== targetEmail
     );
 
-    try {
-      localStorage.setItem(SCHOOL_OPERATORS_STORAGE_KEY, JSON.stringify(updatedProfiles));
-      saveLandingUser(newOperator).catch((err) =>
-        console.error('Errore salvataggio operatore Firestore:', err)
-      );
+   try {
+      localStorage.setItem(SCHOOL_OPERATORS_STORAGE_KEY, JSON.stringify(updated));
+      if (op.id) {
+        deleteLandingUser(op.id).catch(() => {});
+      }
     } catch {}
 
-    setLocalProfiles(updatedProfiles);
+    setLocalProfiles(updated);
     if (typeof onProfilesUpdated === 'function') {
-      onProfilesUpdated(updatedProfiles);
+      onProfilesUpdated(updated);
     }
 
 if (typeof onProfilesUpdated === 'function') {
