@@ -347,7 +347,7 @@ export const SchoolAdminModal: React.FC<SchoolAdminModalProps> = ({
 
     const roleMeta = ROLE_OPTIONS.find((r) => r.role === selectedRole) || ROLE_OPTIONS[1];
 
-    const existing = (profiles || []).find((p) => (p?.email || '').trim().toLowerCase() === cleanEmail);
+    const existing = localProfiles.find((p) => (p?.email || '').trim().toLowerCase() === cleanEmail);
     const newOperator: UserProfile = {
       id: existing?.id || `op_${Date.now()}`,
       name: cleanName,
