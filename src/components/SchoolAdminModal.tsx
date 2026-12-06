@@ -24,7 +24,8 @@ import {
   SCHOOL_OPERATORS_STORAGE_KEY,
   SUPERADMIN_EMAIL
 } from './SchoolAuthGate';
-import { saveLandingUser, deleteLandingUser } from '../services/firebase';
+import { saveLandingUser, deleteLandingUser, db } from '../services/firebase';
+import { collection, getDocs } from 'firebase/firestore';
 
 export const EMAILJS_CONFIG_STORAGE_KEY = 'magazzino_facile_emailjs_config_v1';
 
