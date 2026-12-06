@@ -25,7 +25,6 @@ import {
   SUPERADMIN_EMAIL
 } from './SchoolAuthGate';
 import { saveLandingUser, deleteLandingUser, subscribeToLandingUsers } from '../services/firebase';
-import { collection, getDocs } from 'firebase/firestore';
 
 export const EMAILJS_CONFIG_STORAGE_KEY = 'magazzino_facile_emailjs_config_v1';
 
@@ -115,7 +114,7 @@ export const SchoolAdminModal: React.FC<SchoolAdminModalProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<'operators' | 'school' | 'email_settings'>('operators');
 
-  // Stato locale sincronizzato con prop profiles e localStorage
+  // Stato locale sincronizzato con prop profiles, localStorage e Firestore
   const [localProfiles, setLocalProfiles] = useState<UserProfile[]>(() => {
     if (Array.isArray(profiles) && profiles.length > 0) return profiles;
     try {
@@ -128,10 +127,9 @@ export const SchoolAdminModal: React.FC<SchoolAdminModalProps> = ({
     return [];
   });
 
- useEffect(() => {
+  useEffect(() => {
     if (!isOpen) return;
 
-    // 1. Legge subito da props e localStorage
     const mergeUnique = (lists: UserProfile[][]): UserProfile[] => {
       const map = new Map<string, UserProfile>();
       lists.forEach((list) => {
@@ -157,7 +155,7 @@ export const SchoolAdminModal: React.FC<SchoolAdminModalProps> = ({
       setLocalProfiles(initial);
     }
 
-    // 2. Sottoscrizione in tempo reale agli utenti salvati su Firestore ('utenti')
+    // Sottoscrizione in tempo reale agli ultimi utenti salvati su Firestore ('utenti')
     const unsubscribe = subscribeToLandingUsers((cloudUsers) => {
       setLocalProfiles((prev) => {
         const merged = mergeUnique([prev, cloudUsers]);
@@ -175,6 +173,7 @@ export const SchoolAdminModal: React.FC<SchoolAdminModalProps> = ({
       unsubscribe();
     };
   }, [isOpen]);
+
   // Configurazione Istituto
   const [schoolConfig, setSchoolConfig] = useState<SchoolInstitutionConfig>(() => {
     try {
@@ -221,11 +220,11 @@ export const SchoolAdminModal: React.FC<SchoolAdminModalProps> = ({
     isSuperAdmin ||
     (currentUserEmail || '').trim().toLowerCase() === SUPERADMIN_EMAIL.toLowerCase();
 
- const isEmailJsConfigured = Boolean(
-  (emailJsConfig?.serviceId || '').trim() &&
-    (emailJsConfig?.templateId || '').trim() &&
-    (emailJsConfig?.publicKey || '').trim()
-);
+  const isEmailJsConfigured = Boolean(
+    (emailJsConfig?.serviceId || '').trim() &&
+      (emailJsConfig?.templateId || '').trim() &&
+      (emailJsConfig?.publicKey || '').trim()
+  );
 
   useEffect(() => {
     if (isOpen && !password) {
@@ -263,7 +262,6 @@ export const SchoolAdminModal: React.FC<SchoolAdminModalProps> = ({
     return { subject, body, username };
   };
 
-  // Invio automatico in background tramite API REST EmailJS (con fallback mailto:)
   const sendCredentialsByEmail = async (op: UserProfile) => {
     const { subject, body, username } = buildCredentialsEmailContent(op);
 
@@ -318,7 +316,6 @@ export const SchoolAdminModal: React.FC<SchoolAdminModalProps> = ({
       }
     }
 
-    // Fallback: apre il client di posta predefinito con campi precompilati
     const mailtoUrl = `mailto:${encodeURIComponent(op.email)}?subject=${encodeURIComponent(
       subject
     )}&body=${encodeURIComponent(body)}`;
@@ -451,8 +448,8 @@ export const SchoolAdminModal: React.FC<SchoolAdminModalProps> = ({
 
     try {
       localStorage.setItem(SCHOOL_OPERATORS_STORAGE_KEY, JSON.stringify(updated));
-      if (op.id) {
-        deleteLandingUser(op.id).catch(() => {});
+      if (op.email) {
+        deleteLandingUser(op.email).catch(() => {});
       }
     } catch {}
 
@@ -465,6 +462,7 @@ export const SchoolAdminModal: React.FC<SchoolAdminModalProps> = ({
       onShowToast('Accesso Revocato', `L'utenza ${op.email} è stata disabilitata.`, 'info');
     }
   };
+
   const handleSaveSchoolConfig = (e: React.FormEvent) => {
     e.preventDefault();
     try {
@@ -530,7 +528,7 @@ export const SchoolAdminModal: React.FC<SchoolAdminModalProps> = ({
             }`}
           >
             <Users className="w-4 h-4" />
-            <span>Utenti &amp; Invio Credenziali ({(profiles || []).length})</span>
+            <span>Utenti &amp; Invio Credenziali ({localProfiles.length})</span>
           </button>
 
           <button
@@ -706,11 +704,11 @@ export const SchoolAdminModal: React.FC<SchoolAdminModalProps> = ({
               {/* ELENCO OPERATORI ACCREDITATI */}
               <div className="space-y-3">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Utenti Accreditati nell&apos;Istituto ({(profiles || []).length})
+                  Utenti Accreditati nell&apos;Istituto ({localProfiles.length})
                 </h3>
 
                 <div className="divide-y divide-slate-200 border border-slate-200 rounded-2xl overflow-hidden bg-white">
-                 {(profiles || []).filter(Boolean).map((op) => {
+                  {localProfiles.filter(Boolean).map((op) => {
                     const isMaster =
                       (op?.email || '').trim().toLowerCase() === SUPERADMIN_EMAIL.toLowerCase();
                     const isSending = sendingEmailFor === op?.email;
@@ -971,5 +969,3 @@ export const SchoolAdminModal: React.FC<SchoolAdminModalProps> = ({
 };
 
 export default SchoolAdminModal;
-
-          
